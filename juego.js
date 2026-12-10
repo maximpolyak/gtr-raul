@@ -125,7 +125,8 @@ function nuevoCoche(tipo, x, y, ang, ia) {
 }
 const jugador = { x: 0, y: 0, ang: Math.PI, coche: null, paso: 0, vida: 100, golpe: 0, fogonazo: 0, cadencia: 0 };
 let coches = [], peatones = [], balas = [], explosiones = [], manchas = [];
-let estrellas = 0, perdido = 0, dinero = 0;
+let estrellas = 0, perdido = 0, dinero = 0, calor = 0;
+const UMBRAL = [0, 30, 90, 180, 300, 440];   // calor necesario para cada estrella
 
 function nuevoPeaton(x, y, extra) {
   return Object.assign({ x, y, ang: rnd(0, 6.28), t: rnd(0, 3), caido: 0, muerto: false, vida: 30, huye: 0,
@@ -191,7 +192,7 @@ document.addEventListener('contextmenu', e => e.preventDefault());
 // ---------- Sonido ----------
 let AC = null, motor = null, sirena = null, ruido = null;
 const musica = document.getElementById('musica');
-musica.volume = .32;
+musica.volume = .16;
 function audioOn() {
   if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
   try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
@@ -268,7 +269,7 @@ $('escena').addEventListener('pointerdown', e => { e.preventDefault(); pulso.a =
 // ---------- Misiones ----------
 const hechas = { max: false, adri: false };
 let mision = null;
-let estado = 'titulo';
+let estado = 'logo';
 
 function objetivoLibre() {
   if (hechas.max && hechas.adri) return 'Ve a casa de Raúl';
@@ -288,7 +289,7 @@ function marcadores() {
 function ponerMatones(lugar, n) {
   for (let k = 0; k < n; k++) {
     const x = lugar.x + (k - (n - 1) / 2) * 70, y = lugar.y + 40 + (k % 2) * 30;
-    peatones.push(nuevoPeaton(x, y, { enemigo: true, vida: 45, color: '#1c1c22', pelo: '#111', cadencia: rnd(.5, 1.5), ang: 0 }));
+    peatones.push(nuevoPeaton(x, y, { enemigo: true, vida: 30, color: '#1c1c22', pelo: '#111', cadencia: rnd(.5, 1.5), ang: 0 }));
   }
 }
 function empezarMax() {
@@ -296,9 +297,9 @@ function empezarMax() {
     ['max', 'Llegas tarde. En el Compro Oro hay un sobre a mi nombre.'],
     ['max', 'El dueño no lo quiere soltar. Tiene a tres tíos en la puerta.'],
     ['raul', '¿Armados?'],
-    ['max', 'Más que tú. Tienes 60 segundos. Ni uno más.'],
+    ['max', 'Más que tú. Tienes 75 segundos. Ni uno más.'],
   ], () => {
-    mision = { id: 'max', paso: 1, texto: 'Recoge el sobre en el Compro Oro', tiempo: 60, destino: { ...LUGARES.compro } };
+    mision = { id: 'max', paso: 1, texto: 'Recoge el sobre en el Compro Oro', tiempo: 75, destino: { ...LUGARES.compro } };
     ponerMatones(LUGARES.compro, 3);
     avisar('¡Al Compro Oro!');
   });
@@ -311,7 +312,7 @@ function empezarAdri() {
     ['adri', 'Quítate a la poli de encima y déjame en el Tacos Bili.'],
   ], () => {
     mision = { id: 'adri', paso: 1, texto: 'Despista a la policía', tiempo: null, destino: null };
-    subirEstrellas(3, true);
+    fijarEstrellas(2);
     tono([880, 660, 880, 660], .18);
   });
 }
@@ -321,7 +322,7 @@ function fallarMision(motivo) {
   if (motivo) avisar(motivo, 2.5); tono([300, 220, 160], .2, 'sawtooth');
 }
 function completar(id, pasta, escena, lineas) {
-  mision = null; hechas[id] = true; dinero += pasta;
+  mision = null; hechas[id] = true; dinero += pasta; guardar();
   hablar(escena, lineas, () => { avisar('Misión completada  +$' + pasta.toLocaleString('es-ES'), 3); tono([523, 659, 784, 1046], .13); });
 }
 function revisarMision(dt) {
@@ -340,7 +341,7 @@ function revisarMision(dt) {
   if (mision.id === 'max') {
     if (mision.paso === 1 && dist(p, mision.destino) < 70) {
       mision.paso = 2; mision.texto = 'Lleva el sobre al hangar'; mision.destino = { ...LUGARES.hangar };
-      avisar('Sobre recogido'); tono([660, 880], .1); subirEstrellas(1);
+      avisar('Sobre recogido'); tono([660, 880], .1); fijarEstrellas(1);
     } else if (mision.paso === 2 && dist(p, mision.destino) < 70) {
       completar('max', 5000, { fondo: 'max', otro: 'max' }, [
         ['max', 'Justo a tiempo. Está todo, lo he contado dos veces.'],
@@ -371,20 +372,34 @@ function terminarJuego() {
 }
 
 // ---------- Policía ----------
-function subirEstrellas(n, fijar) {
+// Cada delito suma calor; las estrellas suben al pasar cada umbral
+function crimen(puntos) {
+  calor += puntos;
   const antes = estrellas;
-  estrellas = fijar ? Math.max(estrellas, n) : Math.min(5, estrellas + n);
-  if (estrellas > antes) perdido = 0;
+  while (estrellas < 5 && calor >= UMBRAL[estrellas + 1]) estrellas++;
+  if (estrellas > antes) { perdido = 0; avisarPoli(); }
+}
+function fijarEstrellas(n) { if (estrellas < n) { calor = Math.max(calor, UMBRAL[n]); estrellas = n; perdido = 0; avisarPoli(); } }
+// La central da una zona aproximada, no tu posición exacta
+function avisarPoli() {
+  const p = jugador.coche || jugador;
+  coches.forEach(c => { if (c.ia === 'poli') c.ultima = { x: p.x + rnd(-250, 250), y: p.y + rnd(-250, 250) }; });
+}
+const VISTA = 380;
+function teVen() {
+  const p = jugador.coche || jugador;
+  return coches.some(c => c.ia === 'poli' && dist(c, p) < VISTA) || peatones.some(h => h.agente && !h.muerto && dist(h, p) < VISTA);
 }
 function ajustarPolicia(dt) {
   const p = jugador.coche || jugador;
   const polis = coches.filter(c => c.tipo === 'poli' && c.ia === 'poli');
-  const quiero = estrellas === 0 ? 0 : Math.min(4, estrellas + 1);
-  if (polis.length < quiero && Math.random() < dt * 2) {
+  const quiero = Math.min(3, estrellas);
+  if (polis.length < quiero && Math.random() < dt * .8) {
     const lejos = nodos.filter(n => { const d = dist(n, p); return d > 650 && d < 1500; });
     if (lejos.length) {
       const n = lejos[Math.floor(Math.random() * lejos.length)];
       const c = nuevoCoche('poli', n.x, n.y, 0, 'poli'); c.desde = n; c.destino = n;
+      c.ultima = { x: p.x + rnd(-300, 300), y: p.y + rnd(-300, 300) };
       coches.push(c);
     }
   }
@@ -393,13 +408,12 @@ function ajustarPolicia(dt) {
     peatones = peatones.filter(h => !h.agente || dist(h, p) < 700 || h.muerto);
     peatones.forEach(h => { if (h.agente) h.enemigo = false; });
   }
-  const cerca = coches.some(c => c.tipo === 'poli' && c.ia === 'poli' && dist(c, p) < 430) || peatones.some(h => h.agente && !h.muerto && dist(h, p) < 430);
   if (estrellas > 0) {
-    if (cerca) perdido = 0; else perdido += dt;
-    if (perdido > 7) { estrellas--; perdido = 0; if (estrellas === 0) tono([660, 880], .1); }
-  }
-  // Con 2 estrellas o más, los agentes bajan del coche y disparan
-  if (estrellas >= 2) polis.forEach(c => {
+    if (teVen()) perdido = 0; else perdido += dt;
+    if (perdido > 6) { estrellas--; calor = UMBRAL[estrellas]; perdido = 0; if (estrellas === 0) { calor = 0; tono([660, 880], .1); avisar('Despistados'); } }
+  } else calor = Math.max(0, calor - 3 * dt);
+  // Con 3 estrellas o más, los agentes bajan del coche y disparan
+  if (estrellas >= 3) polis.forEach(c => {
     if (c.agentes < 2 && Math.abs(c.vel) < 60 && dist(c, p) < 260) {
       c.agentes++;
       peatones.push(nuevoPeaton(c.x + 30, c.y, { enemigo: true, agente: true, vida: 40, color: '#1f3f8a', pelo: '#0d1a33', cadencia: rnd(.6, 1.2) }));
@@ -413,7 +427,7 @@ function revisarDetencion(dt) {
   const polis = coches.filter(c => c.tipo === 'poli' && c.ia === 'poli');
   const pegado = polis.some(c => dist(c, p) < (jugador.coche ? 72 : 44));
   if (pegado && (!jugador.coche || Math.abs(jugador.coche.vel) < 45)) detencion += dt; else detencion = Math.max(0, detencion - dt);
-  if (detencion > (jugador.coche ? 1.6 : .4)) { detencion = 0; caer('detenido'); }
+  if (detencion > (jugador.coche ? 2.4 : .9)) { detencion = 0; caer('detenido'); }
 }
 function caer(como) {
   estado = como; $(como).classList.remove('oculto');
@@ -469,18 +483,24 @@ function conducirIA(c, dt) {
   const p = jugador.coche || jugador;
   if (c.tipo === 'poli') {
     let objetivo;
-    if (dist(c, p) < 260) objetivo = p;
+    const veo = dist(c, p) < VISTA;
+    if (veo) c.ultima = { x: p.x, y: p.y };
+    if (veo && dist(c, p) < 260) objetivo = p;
     else {
+      const meta = c.ultima || p;
       if (!c.destino || dist(c, c.destino) < 60) {
         const base = c.destino || nodos[0];
-        c.destino = base.vec.reduce((m, n) => dist(n, p) < dist(m, p) ? n : m, base.vec[0]);
+        if (!veo && c.ultima && dist(base, c.ultima) < 300) { c.ultima = null; }   // llegó a la zona: patrulla
+        c.destino = c.ultima || veo
+          ? base.vec.reduce((m, n) => dist(n, meta) < dist(m, meta) ? n : m, base.vec[0])
+          : base.vec[Math.floor(Math.random() * base.vec.length)];
       }
       objetivo = c.destino;
     }
     const d = difAng(c.ang, angA(objetivo.x - c.x, objetivo.y - c.y));
     if (c.atasco > 0) { c.atasco -= dt; moverCoche(c, -1, -Math.sign(d), dt); return; }
     const antes = { x: c.x, y: c.y };
-    const frenar = estrellas >= 2 && dist(c, p) < 150;
+    const frenar = estrellas >= 3 && veo && dist(c, p) < 150;
     moverCoche(c, frenar ? -1 : Math.abs(d) > 1.6 && Math.abs(c.vel) > 150 ? 0 : 1, Math.max(-1, Math.min(1, d * 2)), dt);
     if (!frenar && Math.hypot(c.x - antes.x, c.y - antes.y) < 20 * dt) { c.quieto = (c.quieto || 0) + dt; if (c.quieto > .7) { c.atasco = .8; c.quieto = 0; } }
     else c.quieto = 0;
@@ -516,7 +536,7 @@ function explotar(c) {
   peatones.forEach(h => { if (!h.muerto && dist(h, c) < 90) matar(h, c); });
   coches.forEach(o => { if (o !== c && o.vida > 0 && dist(o, c) < 90) setTimeout(() => danarCoche(o, 200), 250); });
   coches = coches.filter(o => o !== c || jugador.coche === c);
-  if (c.tipo === 'poli') subirEstrellas(1);
+  if (c.tipo === 'poli') crimen(40);
 }
 function chocarCoches() {
   for (let i = 0; i < coches.length; i++) for (let j = i + 1; j < coches.length; j++) {
@@ -529,7 +549,7 @@ function chocarCoches() {
       a.vel *= .5; b.vel *= .5;
       if (fuerza > 300 && (a === jugador.coche || b === jugador.coche)) {
         estallido(.2, 600, .25); danarCoche(a, fuerza / 60); danarCoche(b, fuerza / 60);
-        if ((a.tipo === 'poli' && b === jugador.coche) || (b.tipo === 'poli' && a === jugador.coche)) { if (estrellas < 2) subirEstrellas(1); }
+        if ((a.tipo === 'poli' && b === jugador.coche) || (b.tipo === 'poli' && a === jugador.coche)) crimen(12);
       }
     }
   }
@@ -541,8 +561,8 @@ function matar(h, por) {
   h.muerto = true; h.caido = 1; h.huye = 0;
   manchas.push({ x: h.x + rnd(-4, 4), y: h.y + rnd(-4, 4), r: rnd(12, 17), t: 30 });
   if (por === 'jugador' || por === jugador.coche) {
-    if (h.agente) subirEstrellas(1);
-    else if (!h.enemigo && estrellas < 2) subirEstrellas(1);
+    if (h.agente) crimen(60);
+    else if (!h.enemigo) crimen(28);
     if (h.enemigo && !h.agente) dinero += 100;
   }
   asustar(h, 300);
@@ -557,7 +577,7 @@ function disparar(x, y, ang, dueno, desvio) {
 function herirJugador(n) {
   if (estado !== 'juego') return;
   if (jugador.coche) { danarCoche(jugador.coche, n * .5); return; }
-  jugador.vida -= n; jugador.golpe = 5; tono([180], .06, 'square', .06);
+  jugador.vida -= n; jugador.golpe = 3; tono([180], .06, 'square', .06);
 }
 function moverBalas(dt) {
   for (const b of balas) {
@@ -567,12 +587,12 @@ function moverBalas(dt) {
       if (solido(b.x, b.y)) { b.t = 0; break; }
       if (b.dueno === 'jugador') {
         const h = peatones.find(h => !h.muerto && Math.hypot(h.x - b.x, h.y - b.y) < 15);
-        if (h) { h.vida -= 25; b.t = 0; if (h.vida <= 0) matar(h, 'jugador'); else { h.huye = h.enemigo ? 0 : 4; } break; }
+        if (h) { h.vida -= 34; b.t = 0; if (h.vida <= 0) matar(h, 'jugador'); else { h.huye = h.enemigo ? 0 : 4; } break; }
         const c = coches.find(c => c !== jugador.coche && Math.hypot(c.x - b.x, c.y - b.y) < 24);
-        if (c) { b.t = 0; danarCoche(c, 9); if (c.tipo === 'poli' && estrellas < 2) subirEstrellas(1); break; }
+        if (c) { b.t = 0; danarCoche(c, 12); if (c.tipo === 'poli') crimen(6); break; }
       } else {
         const p = jugador.coche || jugador;
-        if (Math.hypot(p.x - b.x, p.y - b.y) < (jugador.coche ? 24 : 14)) { b.t = 0; herirJugador(8); break; }
+        if (Math.hypot(p.x - b.x, p.y - b.y) < (jugador.coche ? 24 : 14)) { b.t = 0; herirJugador(6); break; }
       }
     }
     b.t -= dt;
@@ -586,13 +606,13 @@ function moverPeatones(dt) {
     if (h.caido > 0) { h.caido -= dt; return; }
     if (h.enemigo) {
       const d = dist(h, p);
-      if (d < 360) {
+      if (d < 320) {
         h.ang = angA(p.x - h.x, p.y - h.y);
         if (d > 150) { const nx = h.x + Math.sin(h.ang) * 95 * dt, ny = h.y - Math.cos(h.ang) * 95 * dt; if (!solido(nx, ny)) { h.x = nx; h.y = ny; h.paso += dt * 10; } }
         h.cadencia -= dt;
         if (h.cadencia <= 0 && estado === 'juego') {
-          h.cadencia = rnd(.8, 1.4); h.fogonazo = .08;
-          disparar(h.x + Math.sin(h.ang) * 14, h.y - Math.cos(h.ang) * 14, h.ang, 'enemigo', .16);
+          h.cadencia = rnd(1.2, 2); h.fogonazo = .08;
+          disparar(h.x + Math.sin(h.ang) * 14, h.y - Math.cos(h.ang) * 14, h.ang, 'enemigo', .28);
           sonDisparo(d > 250);
         }
       } else if (h.agente) {
@@ -613,7 +633,7 @@ function moverPeatones(dt) {
     for (const c of coches) {
       if (Math.abs(c.vel) > 110 && dist(c, h) < 30) {
         if (Math.abs(c.vel) > 220 || h.enemigo) matar(h, c === jugador.coche ? 'jugador' : null);
-        else { h.caido = 3; if (c === jugador.coche && estrellas < 2) subirEstrellas(1); }
+        else { h.caido = 3; if (c === jugador.coche) crimen(8); }
         if (c === jugador.coche) estallido(.1, 300, .15);
       }
     }
@@ -628,14 +648,19 @@ function moverPeatones(dt) {
 function actualizarJugador(dt) {
   const ejeX = (tecla.r ? 1 : 0) - (tecla.l ? 1 : 0), ejeY = (tecla.d ? 1 : 0) - (tecla.u ? 1 : 0);
   jugador.cadencia -= dt; if (jugador.fogonazo > 0) jugador.fogonazo -= dt;
-  if (jugador.golpe > 0) jugador.golpe -= dt; else if (jugador.vida < 100) jugador.vida = Math.min(100, jugador.vida + 5 * dt);
+  if (jugador.golpe > 0) jugador.golpe -= dt; else if (jugador.vida < 100) jugador.vida = Math.min(100, jugador.vida + 12 * dt);
   if (jugador.coche) {
     const c = jugador.coche;
     conducirDireccional(c, ejeX, ejeY, dt);
     jugador.x = c.x; jugador.y = c.y;
     if (tecla.b && jugador.cadencia <= 0) {   // disparo hacia delante desde el coche
       jugador.cadencia = .22; jugador.fogonazo = .06;
-      disparar(c.x + Math.sin(c.ang) * 36, c.y - Math.cos(c.ang) * 36, c.ang, 'jugador', .05);
+      let ang = c.ang, mejor = 1e9;
+      peatones.forEach(h => {
+        if (h.muerto || !h.enemigo) return; const d = dist(h, c);
+        if (d < 500 && Math.abs(difAng(c.ang, angA(h.x - c.x, h.y - c.y))) < .6 && d < mejor) { mejor = d; ang = angA(h.x - c.x, h.y - c.y); }
+      });
+      disparar(c.x + Math.sin(c.ang) * 36, c.y - Math.cos(c.ang) * 36, ang, 'jugador', .04);
       sonDisparo(); asustar(c, 320);
     }
     if (pulso.a && Math.abs(c.vel) < 80) bajarCoche();
@@ -653,7 +678,7 @@ function actualizarJugador(dt) {
       let ang = jugador.ang, mejor = 1e9;
       peatones.forEach(h => {
         if (h.muerto) return; const d = dist(h, jugador);
-        if (d < 380 && Math.abs(difAng(jugador.ang, angA(h.x - jugador.x, h.y - jugador.y))) < .6 && (h.enemigo ? d - 200 : d) < mejor) { mejor = h.enemigo ? d - 200 : d; ang = angA(h.x - jugador.x, h.y - jugador.y); }
+        if (d < 540 && Math.abs(difAng(jugador.ang, angA(h.x - jugador.x, h.y - jugador.y))) < 1.2 && (h.enemigo ? d - 400 : d) < mejor) { mejor = h.enemigo ? d - 400 : d; ang = angA(h.x - jugador.x, h.y - jugador.y); }
       });
       jugador.ang = ang;
       disparar(jugador.x + Math.sin(ang) * 16, jugador.y - Math.cos(ang) * 16, ang, 'jugador', .03);
@@ -669,9 +694,9 @@ function subirCoche() {
   if (!mejor) return;
   if (mejor.ia === 'trafico') {
     peatones.push(nuevoPeaton(mejor.x - 40, mejor.y, { huye: 4, color: '#ddd' }));
-    if (estrellas < 1 && Math.random() < .35) subirEstrellas(1);
+    if (Math.random() < .3) crimen(10);
   }
-  if (mejor.tipo === 'poli') subirEstrellas(2);
+  if (mejor.tipo === 'poli') crimen(60);
   mejor.ia = null; mejor.vel = 0; mejor.destino = null;
   jugador.coche = mejor; tono([300, 420], .07);
 }
@@ -776,38 +801,94 @@ function dibujar(t, dt) {
   });
   ctx.restore();
   if (estado === 'juego') marcadores().forEach(dibujarFlecha);
-  if (jugador.golpe > 4.6) { ctx.fillStyle = 'rgba(200,0,0,.25)'; ctx.fillRect(0, 0, W, H); }
+  if (jugador.golpe > 2.6) { ctx.fillStyle = 'rgba(200,0,0,.25)'; ctx.fillRect(0, 0, W, H); }
 }
 
-// ---------- Intro con vídeo ----------
-const video = $('intro-video');
-function empezarIntro() {
-  estado = 'intro';
-  $('titulo').classList.add('oculto'); $('intro').classList.remove('oculto');
-  video.currentTime = 0;
-  const p = video.play(); if (p && p.catch) p.catch(() => { video.muted = true; video.play().catch(() => acabarIntro()); });
+// ---------- Arranque: negro → logo → pantallas de carga → menú ----------
+const CARGAS = [
+  ['raul', 'Te buscan por contrabando en el puerto. La policía tiene tu descripción.', 3],
+  ['paula', 'Atraco a mano armada en el Compro Oro. Nadie la vio llegar.', 4],
+  ['max', 'El dinero se cuenta dos veces. La segunda, delante de todos.', 2],
+  ['eladio', 'Los guantes, siempre puestos. Las huellas se pagan caras.', 3],
+  ['adri', 'Fuga de prisión en curso. Todas las patrullas tienen tu foto.', 5],
+  ['alex', 'Vehículo robado en Guardamar. Pierde a la policía antes de la rotonda.', 3],
+  ['pablo', 'Espacio aéreo restringido. Te siguen por radar.', 4],
+  ['luffy', 'Recompensa por su cabeza: 3.000.000.000 berries. Nadie la ha cobrado.', 5],
+  ['saxo', 'Saxo tuneado a la fuga. No paran en los controles.', 3],
+];
+CARGAS.forEach(([n]) => { new Image().src = 'img/fondo-' + n + '.jpg'; new Image().src = 'img/pj-' + n + '.webp'; });
+const musicaIntro = $('musica-intro');
+musicaIntro.volume = .45;
+let cargaI = -1, cargaT = null;
+function siguienteCarga() {
+  if (estado !== 'carga') return;
+  cargaI++;
+  if (cargaI >= CARGAS.length) return irMenu();
+  const [n, txt, est] = CARGAS[cargaI], c = $('carga');
+  c.classList.add('fuera');
+  setTimeout(() => {
+    $('carga-fondo').src = 'img/fondo-' + n + '.jpg';
+    $('carga-pj').src = 'img/pj-' + n + '.webp';
+    $('carga-txt').textContent = txt;
+    $('carga-nivel').innerHTML = '★'.repeat(est).split('').map(s => '<b>' + s + '</b>').join('') + '★'.repeat(5 - est);
+    c.className = 'mov' + (cargaI % 4) + (n === 'saxo' || n === 'pablo' ? ' ancho' : '');
+    void c.offsetWidth; c.classList.add('anima');
+  }, 350);
+  $('carga-barra').style.width = ((cargaI + 1) / CARGAS.length * 100) + '%';
+  cargaT = setTimeout(siguienteCarga, 4600);
 }
-function acabarIntro() {
-  if (estado !== 'intro') return;
-  video.pause(); $('intro').classList.add('oculto');
-  estado = 'juego';
+function empezarArranque() {
+  estado = 'logo';
+  setTimeout(() => {
+    $('arranque').classList.add('oculto');
+    estado = 'carga'; $('carga').classList.remove('oculto'); siguienteCarga();
+  }, 1500);
+}
+// El navegador no deja sonar nada hasta el primer toque
+function activarSonido() {
+  audioOn();
+  if (estado === 'carga' && musicaIntro.paused) musicaIntro.play().catch(() => {});
+  $('sonido').classList.add('oculto');
+}
+$('carga').addEventListener('pointerdown', e => { e.preventDefault(); activarSonido(); });
+$('saltar').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); audioOn(); irMenu(); });
+
+// ---------- Menú y partida guardada ----------
+const CLAVE = 'gtr-raul-partida';
+const leerPartida = () => { try { return JSON.parse(localStorage.getItem(CLAVE)); } catch (e) { return null; } };
+function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify({ hechas, dinero })); } catch (e) {} }
+function irMenu() {
+  if (estado === 'menu') return;
+  clearTimeout(cargaT); estado = 'menu';
+  $('carga').classList.add('oculto'); $('arranque').classList.add('oculto'); $('menu').classList.remove('oculto');
+  const g = leerPartida();
+  $('m-seguir').classList.toggle('oculto', !g);
+  $('m-borrar').classList.toggle('oculto', !g);
+  if (g) $('m-seguir').innerHTML = 'Continuar<small>' + ((g.hechas.max ? 1 : 0) + (g.hechas.adri ? 1 : 0)) + '/2 misiones · $' + (g.dinero || 0).toLocaleString('es-ES') + '</small>';
+  $('m-borrar').textContent = 'Borrar partida';
+}
+function jugar(guardada) {
+  audioOn();
+  hechas.max = !!(guardada && guardada.hechas.max); hechas.adri = !!(guardada && guardada.hechas.adri);
+  dinero = guardada ? guardada.dinero || 0 : 0;
+  estrellas = 0; calor = 0; mision = null; crearMundo();
+  $('menu').classList.add('oculto');
+  musicaIntro.pause();
   musica.currentTime = 0; musica.play().catch(() => {});
-  hablar({ fondo: 'raul' }, [['raul', 'Hoy es mi cumpleaños. Y aún queda trabajo.'], ['raul', 'Max me espera en el hangar. Adri, en la cárcel. Luego, a casa.']]);
+  estado = 'juego';
+  if (!guardada) hablar({ fondo: 'raul' }, [['raul', 'Hoy es mi cumpleaños. Y aún queda trabajo.'], ['raul', 'Max me espera en el hangar. Adri, en la cárcel. Luego, a casa.']]);
+  else avisar(objetivoLibre(), 3);
 }
-video.addEventListener('ended', acabarIntro);
-// El vídeo y la música tienen que arrancar dentro del toque (iOS)
-function tocarTitulo(e) {
-  if (e) e.preventDefault();
-  if (estado !== 'titulo') return;
-  audioOn(); pulso.a = false;
-  musica.play().then(() => musica.pause()).catch(() => {});
-  empezarIntro();
-}
-$('titulo').addEventListener('pointerdown', tocarTitulo);
-$('btn-a').addEventListener('pointerdown', () => { if (estado === 'titulo') tocarTitulo(); });
-addEventListener('keydown', e => { if (estado === 'titulo' && (e.key === 'z' || e.key === 'Enter')) tocarTitulo(); });
-$('final').addEventListener('pointerdown', e => { e.preventDefault(); if (estado === 'final') location.reload(); });
-$('saltar').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); acabarIntro(); });
+$('m-nueva').addEventListener('pointerdown', e => { e.preventDefault(); localStorage.removeItem(CLAVE); jugar(null); });
+$('m-seguir').addEventListener('pointerdown', e => { e.preventDefault(); jugar(leerPartida()); });
+$('m-borrar').addEventListener('pointerdown', e => {
+  e.preventDefault();
+  const b = $('m-borrar');
+  if (b.dataset.seguro) { localStorage.removeItem(CLAVE); delete b.dataset.seguro; irMenuOtraVez(); }
+  else { b.dataset.seguro = '1'; b.textContent = '¿Seguro? Toca otra vez'; }
+});
+function irMenuOtraVez() { estado = ''; irMenu(); }
+$('final').addEventListener('pointerdown', e => { e.preventDefault(); if (estado === 'final') { musica.pause(); estado = ''; $('final').classList.add('oculto'); irMenu(); } });
 
 // ---------- Bucle ----------
 let ultimo = performance.now();
@@ -825,18 +906,16 @@ function sonidos() {
   const vol = estrellas > 0 && estado === 'juego' ? Math.max(0, 1 - d / 900) * .035 : 0;
   sirena.g.gain.setTargetAtTime(vol, now, .1);
   sirena.o.frequency.setTargetAtTime(Math.floor(performance.now() / 420) % 2 ? 640 : 860, now, .03);
-  musica.volume = estado === 'juego' || estado === 'final' ? (enDialogo() ? .2 : .32) : .32;
+  musica.volume = enDialogo() ? .09 : .16;
 }
 function bucle(ahora) {
   const dt = Math.min(.05, (ahora - ultimo) / 1000); ultimo = ahora;
-  if (estado === 'titulo') {
-    // lo arranca tocarTitulo, dentro del evento
-  } else if (estado === 'intro') {
-    if (pulso.a || pulso.b) acabarIntro();
+  if (estado === 'logo' || estado === 'carga' || estado === 'menu' || estado === '') {
+    // el arranque y el menú van por eventos
   } else if (estado === 'detenido' || estado === 'muerto') {
-    if (pulso.a) { $(estado).classList.add('oculto'); estado = 'juego'; estrellas = 0; perdido = 0; dinero = Math.max(0, dinero - 1000); colocarInicio(); }
+    if (pulso.a) { $(estado).classList.add('oculto'); estado = 'juego'; estrellas = 0; calor = 0; perdido = 0; dinero = Math.max(0, dinero - 1000); colocarInicio(); }
   } else if (estado === 'final') {
-    if (pulso.a) location.reload();
+    if (pulso.a) { musica.pause(); estado = ''; $('final').classList.add('oculto'); irMenu(); }
   } else if (enDialogo()) {
     if (pulso.a) siguienteLinea();
   } else {
@@ -858,3 +937,4 @@ let pendientes = Object.values(IMG).filter(im => !lista(im)).length;
 Object.values(IMG).forEach(im => { if (!lista(im)) { im.onload = im.onerror = () => { if (--pendientes <= 0) pintarSuelo(); }; } });
 pintarSuelo();
 requestAnimationFrame(bucle);
+empezarArranque();

@@ -29,15 +29,23 @@
     <div id="botones"><button id="btn-b">B<small>disparar</small></button><button id="btn-a">A<small>coche</small></button></div>
   </div>
 
-  <div id="titulo" class="capa total">
-    <img src="img/logo.png" alt="Grand Theft Raúl" class="logo">
-    <p class="parpadea">Pulsa <b>A</b> para empezar</p>
-    <p class="ayuda">Cruceta: andar y conducir · A: subir o bajar del coche, hablar · B: disparar</p>
+  <div id="arranque"><img src="img/logo.png" alt="Grand Theft Raúl" id="logo-intro"></div>
+
+  <div id="carga" class="oculto">
+    <div class="franja"><img id="carga-fondo" alt=""></div>
+    <img id="carga-pj" alt="">
+    <div id="carga-aviso"><p id="carga-txt"></p><div id="carga-nivel"></div></div>
+    <div id="carga-pie"><span class="rueda"></span>CARGANDO<i><b id="carga-barra"></b></i></div>
+    <button id="saltar">Saltar ▸</button>
+    <div id="sonido">Toca la pantalla para activar el sonido</div>
   </div>
 
-  <div id="intro" class="oculto">
-    <video id="intro-video" src="media/intro.mp4" playsinline preload="auto"></video>
-    <button id="saltar">Saltar ▸</button>
+  <div id="menu" class="capa total oculto">
+    <img src="img/logo.png" alt="Grand Theft Raúl" class="logo">
+    <button id="m-seguir" class="oculto">Continuar</button>
+    <button id="m-nueva">Nueva partida</button>
+    <button id="m-borrar" class="oculto">Borrar partida</button>
+    <p class="ayuda">Cruceta: andar y conducir · A: coche y hablar · B: disparar<br>La partida se guarda al acabar cada misión</p>
   </div>
 
   <div id="escena" class="oculto">
@@ -52,10 +60,11 @@
     <img src="img/portada.jpg" alt="" class="portada">
     <h1>Feliz cumpleaños, <span>Raúl</span></h1>
     <p id="final-resumen"></p>
-    <p class="parpadea">Pulsa A para jugar otra vez</p>
+    <p class="parpadea">Toca para volver al menú</p>
   </div>
 </div>
-<audio id="musica" src="media/musica.mp3" loop preload="auto"></audio>
+<audio id="musica" src="media/juego.mp3" loop preload="auto"></audio>
+<audio id="musica-intro" src="media/intro.mp3" preload="auto"></audio>
 <script src="juego.js"></script>
 </body>
 </html>
