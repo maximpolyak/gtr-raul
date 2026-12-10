@@ -23,7 +23,8 @@ for (let y = 0; y < ROWS; y++) {
   }
 }
 const LUGARES = {};
-const NOMBRES = { '0,0': 'casa', '2,0': 'compro', '2,2': 'hangar', '0,3': 'carcel', '1,3': 'tacos' };
+const NOMBRES = { '0,0': 'casa', '1,0': 'casapablo', '2,0': 'compro', '0,1': 'uni', '1,1': 'eleven', '2,1': 'gym',
+  '0,2': 'narco', '1,2': 'bolera', '2,2': 'hangar', '0,3': 'carcel', '1,3': 'tacos', '2,3': 'estacion' };
 const edificios = [];
 BX.forEach(([x0, x1], i) => BY.forEach(([y0, y1], j) => {
   const id = NOMBRES[i + ',' + j] || ((i + j) % 2 ? 'techo-a' : 'techo-b');
@@ -53,10 +54,11 @@ for (let y = 1; y < ROWS - 1; y += 3) palmeras.push({ x: 29.6 * T, y: (y + .5) *
 // ---------- Recursos ----------
 const IMG = {};
 ['coche-saxo', 'coche-poli', 'coche-rojo', 'coche-azul', 'palmera', 'techo-carcel', 'techo-hangar', 'techo-compro',
- 'techo-tacos', 'techo-casa', 'techo-a', 'techo-b'].forEach(n => { const im = new Image(); im.src = 'img/' + n + '.png'; IMG[n] = im; });
-['pj-raul.webp', 'pj-max.webp', 'pj-adri.webp', 'fondo-raul.jpg', 'fondo-max.jpg', 'fondo-adri.jpg'].forEach(f => { new Image().src = 'img/' + f; });
+ 'techo-tacos', 'techo-casa', 'techo-a', 'techo-b', 'techo-pablo', 'techo-uni', 'techo-eleven', 'techo-gym', 'techo-narco', 'techo-bolera', 'techo-estacion'].forEach(n => { const im = new Image(); im.src = 'img/' + n + '.png'; IMG[n] = im; });
+['pj-sonia.webp', 'fondo-eleven.jpg', 'fondo-estacion.jpg', 'fondo-bolera.jpg', 'fondo-uni.jpg', 'fondo-gimnasio.jpg', 'fondo-narcopiso.jpg'].forEach(f => { new Image().src = 'img/' + f; });
 const lista = im => im && im.complete && im.naturalWidth > 0;
-const TECHO = { casa: 'techo-casa', compro: 'techo-compro', hangar: 'techo-hangar', carcel: 'techo-carcel', tacos: 'techo-tacos' };
+const TECHO = { casa: 'techo-casa', casapablo: 'techo-pablo', compro: 'techo-compro', uni: 'techo-uni', eleven: 'techo-eleven', gym: 'techo-gym',
+  narco: 'techo-narco', bolera: 'techo-bolera', hangar: 'techo-hangar', carcel: 'techo-carcel', tacos: 'techo-tacos', estacion: 'techo-estacion' };
 
 // ---------- Lienzo ----------
 const lienzo = document.getElementById('lienzo');
@@ -192,7 +194,7 @@ document.addEventListener('contextmenu', e => e.preventDefault());
 // ---------- Sonido ----------
 let AC = null, motor = null, sirena = null, ruido = null;
 const musica = document.getElementById('musica');
-musica.volume = .16;
+musica.volume = .09;
 function audioOn() {
   if (AC) { if (AC.state === 'suspended') AC.resume(); return; }
   try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
@@ -235,20 +237,21 @@ function pintarHud() {
   $('estrellas').classList.toggle('parpadeo', estrellas > 0 && perdido > 3);
   $('vida').style.width = Math.max(0, jugador.vida) + '%';
   $('vida').classList.toggle('baja', jugador.vida < 35);
-  $('objetivo').textContent = mision ? mision.texto : objetivoLibre();
+  $('objetivo').textContent = mision ? textoMision() : objetivoLibre();
   $('crono').textContent = mision && mision.tiempo != null ? Math.max(0, Math.ceil(mision.tiempo)) : '';
 }
 
 // ---------- Escenas de diálogo (pantalla completa, estilo pantalla de carga) ----------
-const NOMBRE = { raul: 'Raúl', max: 'Max', adri: 'Adri' };
+const NOMBRE = { raul: 'Raúl', max: 'Max', adri: 'Adri', paula: 'Paula', eladio: 'Eladio', alex: 'Alex', pablo: 'Pablo', luffy: 'Luffy', saxo: 'Las del Saxo', sonia: 'Sonia' };
 let dialogo = [], alAcabar = null;
 function hablar(escena, lineas, fin) {
   dialogo = lineas.slice(); alAcabar = fin || null;
   const e = $('escena');
   $('esc-fondo').src = 'img/fondo-' + escena.fondo + '.jpg';
   $('esc-izq').src = 'img/pj-raul.webp';
-  $('esc-der').classList.toggle('oculto', !escena.otro);
-  if (escena.otro) $('esc-der').src = 'img/pj-' + escena.otro + '.webp';
+  const otro = (lineas.find(l => l[0] !== 'raul') || [])[0];
+  $('esc-der').classList.toggle('oculto', !otro);
+  if (otro) $('esc-der').src = 'img/pj-' + otro + '.webp';
   e.classList.remove('oculto'); e.classList.remove('entra'); void e.offsetWidth; e.classList.add('entra');
   siguienteLinea();
 }
@@ -260,6 +263,7 @@ function siguienteLinea() {
   $('globo-nombre').textContent = NOMBRE[habla];
   $('globo-texto').textContent = l[1];
   void g.offsetWidth; g.classList.add('pop');
+  if (habla !== 'raul' && !$('esc-der').src.endsWith('pj-' + habla + '.webp')) { $('esc-der').src = 'img/pj-' + habla + '.webp'; $('esc-der').classList.remove('oculto'); }
   $('esc-izq').classList.toggle('apagado', habla !== 'raul');
   $('esc-der').classList.toggle('apagado', habla === 'raul');
 }
@@ -267,108 +271,241 @@ const enDialogo = () => !$('escena').classList.contains('oculto');
 $('escena').addEventListener('pointerdown', e => { e.preventDefault(); pulso.a = true; audioOn(); });
 
 // ---------- Misiones ----------
-const hechas = { max: false, adri: false };
-let mision = null;
+// Cada misión es una lista de pasos. Tipos: dialogo, ir, recoger, perder, pesas, fundido.
+const MISIONES = {
+  max: { quien: 'max', donde: 'hangar', titulo: 'El sobre', pasta: 5000, requiere: [], pasos: [
+    { t: 'dialogo', fondo: 'max', lineas: [
+      ['max', 'Llegas tarde. En el Compro Oro hay un sobre a mi nombre.'],
+      ['max', 'El dueño no lo quiere soltar. Tiene a tres tíos en la puerta.'],
+      ['raul', '¿Armados?'],
+      ['max', 'Más que tú. Tienes 75 segundos. Ni uno más.']] },
+    { t: 'ir', a: 'compro', texto: 'Recoge el sobre en el Compro Oro', tiempo: 75, matones: 3, aviso: '¡Al Compro Oro!' },
+    { t: 'ir', a: 'hangar', texto: 'Lleva el sobre al hangar', seguirTiempo: true, estrellas: 1, aviso: 'Sobre recogido' },
+    { t: 'dialogo', fondo: 'max', lineas: [
+      ['max', 'Justo a tiempo. Está todo, lo he contado dos veces.'],
+      ['max', 'La segunda delante de ti, para que lo veas.'],
+      ['raul', 'Siempre igual contigo.']] },
+  ] },
+  adri: { quien: 'adri', donde: 'carcel', titulo: 'La fuga', pasta: 10000, requiere: [], enCoche: true, pasos: [
+    { t: 'dialogo', fondo: 'adri', lineas: [
+      ['adri', 'Has tardado. Arranca, que ya han visto el agujero.'],
+      ['raul', 'Agárrate.'],
+      ['adri', 'Quítate a la poli de encima y déjame en el Tacos Bili.']] },
+    { t: 'perder', texto: 'Despista a la policía', estrellas: 2, mantenerCoche: true },
+    { t: 'ir', a: 'tacos', texto: 'Deja a Adri en el Tacos Bili', mantenerCoche: true, aviso: 'Policía despistada' },
+    { t: 'dialogo', fondo: 'saxo', lineas: [
+      ['adri', 'Libre. Y con hambre.'],
+      ['adri', 'Te debo una, Raúl. Y hoy es tu día.']] },
+  ] },
+  eladio: { quien: 'eladio', donde: 'bolera', titulo: 'Strike', pasta: 8000, requiere: ['max', 'adri'], pasos: [
+    { t: 'dialogo', fondo: 'bolera', lineas: [
+      ['eladio', 'Esta bolera no ha cambiado desde el 86. La mercancía tampoco.'],
+      ['eladio', 'Lleva esta bolsa a La Estación. Sin abrirla.'],
+      ['raul', '¿Qué hay dentro?'],
+      ['eladio', 'Bolos.'],
+      ['raul', 'Ya.'],
+      ['eladio', 'La poli vigila la bolera. Tienes 70 segundos antes de que cierre el portero.']] },
+    { t: 'ir', a: 'estacion', texto: 'Lleva la bolsa a La Estación', tiempo: 70, estrellas: 1, enCoche: true, aviso: 'Pisa a fondo' },
+    { t: 'dialogo', fondo: 'estacion', lineas: [
+      ['raul', 'Entregado. Al portero le ha faltado tiempo para meterlo en el baño.'],
+      ['raul', 'Bolos, decía Eladio.']] },
+  ] },
+  pablo: { quien: 'pablo', donde: 'casapablo', titulo: 'Examen final', pasta: 6000, requiere: ['max', 'adri'], pasos: [
+    { t: 'dialogo', fondo: 'pablo', lineas: [
+      ['pablo', '¡Raúl! Tengo el examen en la Carlos III en nada y no llego.'],
+      ['raul', '¿Y el helicóptero?'],
+      ['pablo', 'En el taller. Llévame tú. ¡Ya!']] },
+    { t: 'ir', a: 'uni', texto: 'Lleva a Pablo a la Carlos III', tiempo: 45, enCoche: true, mantenerCoche: true, aviso: '¡Que llega tarde!' },
+    { t: 'dialogo', fondo: 'uni', lineas: [
+      ['pablo', 'Hecho. Aprobado seguro. O casi.'],
+      ['pablo', 'Unos de clase me han invitado a La Estación. Gente nueva, majísima.'],
+      ['raul', '¿Un martes a las once de la mañana?'],
+      ['pablo', 'Llévame, que me esperan.']] },
+    { t: 'ir', a: 'estacion', texto: 'Lleva a Pablo a La Estación', enCoche: true, mantenerCoche: true },
+    { t: 'dialogo', fondo: 'estacion', lineas: [
+      ['pablo', 'Mira qué ambiente. Voy a por una copa y vuelvo.'],
+      ['raul', 'Pablo, que es mediodía…']] },
+    { t: 'fundido', texto: 'Catorce horas después…', a: 'narco' },
+    { t: 'dialogo', fondo: 'narcopiso', lineas: [
+      ['pablo', '¿Dónde estamos? ¿Y mis zapatillas?'],
+      ['raul', 'En un narcopiso, Pablo. Tus amigos nuevos te han traído.'],
+      ['pablo', 'Pues eran majísimos.'],
+      ['raul', 'Calla y corre. Los dueños no están contentos.']] },
+    { t: 'ir', a: 'casapablo', texto: 'Saca a Pablo y llévale a su casa', matonesEn: 'narco', matones: 3, aviso: '¡Sal de ahí!' },
+    { t: 'dialogo', fondo: 'pablo', lineas: [
+      ['pablo', 'No le cuentes esto a nadie.'],
+      ['raul', 'Va a salir en mi cumpleaños, Pablo.']] },
+  ] },
+  alex: { quien: 'alex', donde: 'gym', titulo: 'Día de pierna', pasta: 3000, requiere: ['eladio', 'pablo'], pasos: [
+    { t: 'dialogo', fondo: 'gimnasio', lineas: [
+      ['alex', 'Tres semanas sin venir. Hoy toca pierna.'],
+      ['raul', 'Hoy es mi cumpleaños.'],
+      ['alex', 'Pues doble. Treinta repeticiones antes de que acabe el tiempo.']] },
+    { t: 'pesas', n: 30, tiempo: 14, texto: '¡Machaca B para levantar!' },
+    { t: 'dialogo', fondo: 'gimnasio', lineas: [
+      ['alex', 'Treinta. Mañana no vas a poder ni sentarte.'],
+      ['alex', 'Esta noche al Eleven, ¿no? Pásate a por todos.']] },
+  ] },
+  eleven: { quien: 'raul', donde: 'casa', titulo: 'Noche en el Eleven', pasta: 0, requiere: ['alex'], final: true, pasos: [
+    { t: 'dialogo', fondo: 'raul', lineas: [
+      ['raul', 'Hora de reunir a la banda. Esta noche, al Eleven.']] },
+    { t: 'recoger', texto: 'Recoge a todos', enCoche: true, gente: [['paula', 'compro'], ['eladio', 'hangar'], ['alex', 'gym'], ['luffy', 'tacos']] },
+    { t: 'ir', a: 'eleven', texto: 'Llévalos a todos al Eleven', enCoche: true, mantenerCoche: true, aviso: '¡Al Eleven!' },
+    { t: 'dialogo', fondo: 'eleven', lineas: [
+      ['luffy', '¡Cachimba de menta para todos! Paga el cumpleañero.'],
+      ['paula', 'Raúl, la de la barra no deja de mirarte.'],
+      ['raul', 'Sujetadme la cachimba.']] },
+    { t: 'dialogo', fondo: 'eleven', lineas: [
+      ['raul', 'Hola. ¿Vienes mucho por aquí?'],
+      ['sonia', 'No.'],
+      ['raul', 'Soy Raúl. Es mi cumpleaños.'],
+      ['sonia', 'Felicidades, Raúl.'],
+      ['raul', '¿Te puedo invitar a algo?'],
+      ['sonia', 'A irte. Pero gracias.']] },
+    { t: 'dialogo', fondo: 'eleven', lineas: [
+      ['paula', 'Eso ha sido un no, Raúl.'],
+      ['raul', 'Ha sido un «todavía no».'],
+      ['eladio', 'Ha sido un no.'],
+      ['luffy', 'Feliz cumpleaños igualmente, capitán.']] },
+  ] },
+};
+const ORDEN = ['max', 'adri', 'eladio', 'pablo', 'alex', 'eleven'];
+let hechas = {};
+let mision = null;     // { id, i, tiempo, recoger }
 let estado = 'logo';
 
+const disponibles = () => ORDEN.filter(id => !hechas[id] && MISIONES[id].requiere.every(r => hechas[r]));
+const NOMBRE_SITIO = { casa: 'casa de Raúl', casapablo: 'casa de Pablo', compro: 'el Compro Oro', hangar: 'el hangar', carcel: 'la cárcel',
+  tacos: 'el Tacos Bili', uni: 'la Carlos III', eleven: 'el Eleven', gym: 'el gimnasio', narco: 'el narcopiso', bolera: 'la bolera', estacion: 'La Estación' };
 function objetivoLibre() {
-  if (hechas.max && hechas.adri) return 'Ve a casa de Raúl';
-  const q = [];
-  if (!hechas.max) q.push('Max te espera en el hangar');
-  if (!hechas.adri) q.push('Adri, en la cárcel');
-  return q.join(' · ');
+  const d = disponibles();
+  if (!d.length) return 'Historia completada';
+  return d.map(id => (id === 'eleven' ? 'Ve a casa' : NOMBRE[MISIONES[id].quien] + ' te espera en ' + NOMBRE_SITIO[MISIONES[id].donde])).join(' · ');
 }
+function pasoActual() { return mision ? MISIONES[mision.id].pasos[mision.i] : null; }
 function marcadores() {
-  if (mision) return mision.destino ? [mision.destino] : [];
-  if (hechas.max && hechas.adri) return [{ ...LUGARES.casa, quien: 'raul' }];
-  const m = [];
-  if (!hechas.max) m.push({ ...LUGARES.hangar, quien: 'max' });
-  if (!hechas.adri) m.push({ ...LUGARES.carcel, quien: 'adri' });
-  return m;
+  if (!mision) return disponibles().map(id => ({ ...LUGARES[MISIONES[id].donde], quien: MISIONES[id].quien, id }));
+  const p = pasoActual();
+  if (!p) return [];
+  if (p.t === 'ir') return [{ ...LUGARES[p.a] }];
+  if (p.t === 'recoger') return mision.recoger.map(([q, l]) => ({ ...LUGARES[l], quien: q }));
+  return [];
 }
 function ponerMatones(lugar, n) {
   for (let k = 0; k < n; k++) {
-    const x = lugar.x + (k - (n - 1) / 2) * 70, y = lugar.y + 40 + (k % 2) * 30;
-    peatones.push(nuevoPeaton(x, y, { enemigo: true, vida: 30, color: '#1c1c22', pelo: '#111', cadencia: rnd(.5, 1.5), ang: 0 }));
+    const x = lugar.x + (k - (n - 1) / 2) * 90, y = lugar.y + rnd(-8, 8);
+    peatones.push(nuevoPeaton(x, y, { enemigo: true, vida: 30, color: '#1c1c22', pelo: '#111', cadencia: rnd(1, 2), ang: 0 }));
   }
 }
-function empezarMax() {
-  hablar({ fondo: 'max', otro: 'max' }, [
-    ['max', 'Llegas tarde. En el Compro Oro hay un sobre a mi nombre.'],
-    ['max', 'El dueño no lo quiere soltar. Tiene a tres tíos en la puerta.'],
-    ['raul', '¿Armados?'],
-    ['max', 'Más que tú. Tienes 75 segundos. Ni uno más.'],
-  ], () => {
-    mision = { id: 'max', paso: 1, texto: 'Recoge el sobre en el Compro Oro', tiempo: 75, destino: { ...LUGARES.compro } };
-    ponerMatones(LUGARES.compro, 3);
-    avisar('¡Al Compro Oro!');
+function empezarMision(id) {
+  mision = { id, i: -1, tiempo: null };
+  siguientePaso();
+}
+function siguientePaso() {
+  if (!mision) return;
+  mision.i++;
+  const m = MISIONES[mision.id], p = m.pasos[mision.i];
+  if (!p) return completar(mision.id);
+  if (!p.seguirTiempo) mision.tiempo = p.tiempo != null ? p.tiempo : null;
+  if (p.estrellas) fijarEstrellas(p.estrellas);
+  if (p.matones) ponerMatones(LUGARES[p.matonesEn || p.a], p.matones);
+  if (p.aviso) avisar(p.aviso);
+  if (p.t === 'dialogo') hablar({ fondo: p.fondo }, p.lineas, siguientePaso);
+  else if (p.t === 'recoger') mision.recoger = p.gente.slice();
+  else if (p.t === 'pesas') empezarPesas(p);
+  else if (p.t === 'fundido') fundido(p.texto, () => {
+    const l = LUGARES[p.a];
+    if (jugador.coche) { jugador.coche.vel = 0; jugador.coche = null; }
+    jugador.x = l.x; jugador.y = l.y; estrellas = 0; calor = 0;
+    coches = coches.filter(c => c.tipo !== 'poli');
+    cam.x = jugador.x; cam.y = jugador.y;
+    siguientePaso();
   });
 }
-function empezarAdri() {
-  if (!jugador.coche) { avisar('Necesitas un coche'); return; }
-  hablar({ fondo: 'adri', otro: 'adri' }, [
-    ['adri', 'Has tardado. Arranca, que ya han visto el agujero.'],
-    ['raul', 'Agárrate.'],
-    ['adri', 'Quítate a la poli de encima y déjame en el Tacos Bili.'],
-  ], () => {
-    mision = { id: 'adri', paso: 1, texto: 'Despista a la policía', tiempo: null, destino: null };
-    fijarEstrellas(2);
-    tono([880, 660, 880, 660], .18);
-  });
+function textoMision() {
+  const p = pasoActual();
+  if (!p) return '';
+  if (p.t === 'recoger') return 'Recoge a: ' + mision.recoger.map(([q]) => NOMBRE[q]).join(', ');
+  return p.texto || '';
 }
 function fallarMision(motivo) {
   if (!mision) return;
-  mision = null; peatones = peatones.filter(h => !h.enemigo || h.muerto);
+  mision = null; peatones = peatones.filter(h => !h.enemigo || h.muerto); acabarPesas();
   if (motivo) avisar(motivo, 2.5); tono([300, 220, 160], .2, 'sawtooth');
 }
-function completar(id, pasta, escena, lineas) {
-  mision = null; hechas[id] = true; dinero += pasta; guardar();
-  hablar(escena, lineas, () => { avisar('Misión completada  +$' + pasta.toLocaleString('es-ES'), 3); tono([523, 659, 784, 1046], .13); });
+function completar(id) {
+  const m = MISIONES[id];
+  mision = null; hechas[id] = true; dinero += m.pasta; guardar();
+  if (m.final) return terminarJuego();
+  avisar('Misión completada' + (m.pasta ? '  +$' + m.pasta.toLocaleString('es-ES') : ''), 3); tono([523, 659, 784, 1046], .13);
+  const nuevas = disponibles().filter(x => MISIONES[x].requiere.length && MISIONES[x].requiere.includes(id));
+  if (nuevas.length) setTimeout(() => avisar('Nuevas misiones en el mapa', 3), 3200);
 }
 function revisarMision(dt) {
-  if (estado !== 'juego' || enDialogo()) return;
-  const p = jugador.coche || jugador;
+  if (estado !== 'juego' || enDialogo() || pesas || $('negro-fundido').classList.contains('ver')) return;
+  const yo = jugador.coche || jugador;
   if (!mision) {
-    for (const m of marcadores()) if (dist(p, m) < 70) {
-      if (m.quien === 'max') empezarMax();
-      else if (m.quien === 'adri') { if (estrellas === 0) empezarAdri(); }
-      else if (m.quien === 'raul') terminarJuego();
-      return;
+    for (const m of marcadores()) if (dist(yo, m) < 70) {
+      const def = MISIONES[m.id];
+      if (def.enCoche && !jugador.coche) { avisar('Necesitas un coche'); return; }
+      if (estrellas > 0) { avisar('Pierde antes a la policía'); return; }
+      empezarMision(m.id); return;
     }
     return;
   }
+  const p = pasoActual();
+  if (!p) return;
   if (mision.tiempo != null) { mision.tiempo -= dt; if (mision.tiempo <= 0) return fallarMision('Se acabó el tiempo'); }
-  if (mision.id === 'max') {
-    if (mision.paso === 1 && dist(p, mision.destino) < 70) {
-      mision.paso = 2; mision.texto = 'Lleva el sobre al hangar'; mision.destino = { ...LUGARES.hangar };
-      avisar('Sobre recogido'); tono([660, 880], .1); fijarEstrellas(1);
-    } else if (mision.paso === 2 && dist(p, mision.destino) < 70) {
-      completar('max', 5000, { fondo: 'max', otro: 'max' }, [
-        ['max', 'Justo a tiempo. Está todo, lo he contado dos veces.'],
-        ['max', 'La segunda delante de ti, para que lo veas.'],
-        ['raul', 'Siempre igual contigo.'],
-      ]);
+  if (p.mantenerCoche && !jugador.coche) return fallarMision('Los has dejado tirados');
+  if (p.t === 'ir') {
+    if (dist(yo, LUGARES[p.a]) < 75) {
+      if (p.enCoche && !jugador.coche) { if (!mision.avisado) { avisar('Hace falta un coche'); mision.avisado = true; } return; }
+      mision.avisado = false; siguientePaso();
     }
-  } else if (mision.id === 'adri') {
-    if (!jugador.coche) return fallarMision('Has dejado tirado a Adri');
-    if (mision.paso === 1 && estrellas === 0) {
-      mision.paso = 2; mision.texto = 'Deja a Adri en el Tacos Bili'; mision.destino = { ...LUGARES.tacos };
-      avisar('Policía despistada');
-    } else if (mision.paso === 2 && dist(p, mision.destino) < 80) {
-      completar('adri', 10000, { fondo: 'adri', otro: 'adri' }, [
-        ['adri', 'Libre. Y con hambre.'],
-        ['adri', 'Te debo una, Raúl. Y hoy es tu día.'],
-      ]);
+  } else if (p.t === 'perder') {
+    if (estrellas === 0) siguientePaso();
+  } else if (p.t === 'recoger') {
+    if (!jugador.coche) return;
+    const k = mision.recoger.findIndex(([, l]) => dist(yo, LUGARES[l]) < 75);
+    if (k >= 0) {
+      const [q] = mision.recoger.splice(k, 1);
+      avisar(NOMBRE[q] + ' sube al coche'); tono([520, 700], .08);
+      if (!mision.recoger.length) siguientePaso();
     }
   }
 }
+
+// Gimnasio: machacar B
+let pesas = null;
+function empezarPesas(p) {
+  pesas = { n: 0, meta: p.n, t: p.tiempo };
+  $('pesas').classList.remove('oculto'); $('pesas-txt').textContent = p.texto; pintarPesas();
+}
+function pintarPesas() {
+  if (!pesas) return;
+  $('pesas-barra').style.width = Math.min(100, pesas.n / pesas.meta * 100) + '%';
+  $('pesas-num').textContent = pesas.n + ' / ' + pesas.meta + '  ·  ' + Math.max(0, Math.ceil(pesas.t)) + ' s';
+}
+function acabarPesas() { pesas = null; $('pesas').classList.add('oculto'); }
+function actualizarPesas(dt) {
+  if (!pesas) return;
+  if (pulso.b || pulso.a) { pesas.n++; tono([180 + pesas.n * 8], .05, 'square', .05); $('pesas').classList.remove('golpe'); void $('pesas').offsetWidth; $('pesas').classList.add('golpe'); }
+  pesas.t -= dt;
+  if (pesas.n >= pesas.meta) { acabarPesas(); tono([523, 784], .12); siguientePaso(); }
+  else if (pesas.t <= 0) { pesas.n = 0; pesas.t = pasoActual().tiempo; avisar('¡Otra vez!'); }
+  pintarPesas();
+}
+$('pesas').addEventListener('pointerdown', e => { e.preventDefault(); pulso.b = true; });
+
+function fundido(texto, luego) {
+  const f = $('negro-fundido'); $('fundido-txt').textContent = texto; f.classList.add('ver');
+  setTimeout(() => { luego(); setTimeout(() => f.classList.remove('ver'), 600); }, 2600);
+}
 function terminarJuego() {
-  hablar({ fondo: 'raul' }, [['raul', 'Ya estamos todos. Hoy no se trabaja más.']], () => {
-    estado = 'final';
-    $('final-resumen').textContent = 'Misiones 2/2 · $' + dinero.toLocaleString('es-ES');
-    $('final').classList.remove('oculto');
-    tono([523, 659, 784, 1046, 784, 1046], .16, 'triangle', .1);
-  });
+  estado = 'final';
+  $('final-resumen').textContent = 'Historia completada · $' + dinero.toLocaleString('es-ES');
+  $('final').classList.remove('oculto');
+  tono([523, 659, 784, 1046, 784, 1046], .16, 'triangle', .1);
 }
 
 // ---------- Policía ----------
@@ -632,7 +769,8 @@ function moverPeatones(dt) {
     }
     for (const c of coches) {
       if (Math.abs(c.vel) > 110 && dist(c, h) < 30) {
-        if (Math.abs(c.vel) > 220 || h.enemigo) matar(h, c === jugador.coche ? 'jugador' : null);
+        if (c !== jugador.coche) { if (!h.enemigo) h.caido = 2; continue; }
+        if (Math.abs(c.vel) > 220 || h.enemigo) matar(h, 'jugador');
         else { h.caido = 3; if (c === jugador.coche) crimen(8); }
         if (c === jugador.coche) estallido(.1, 300, .15);
       }
@@ -864,19 +1002,19 @@ function irMenu() {
   const g = leerPartida();
   $('m-seguir').classList.toggle('oculto', !g);
   $('m-borrar').classList.toggle('oculto', !g);
-  if (g) $('m-seguir').innerHTML = 'Continuar<small>' + ((g.hechas.max ? 1 : 0) + (g.hechas.adri ? 1 : 0)) + '/2 misiones · $' + (g.dinero || 0).toLocaleString('es-ES') + '</small>';
+  if (g) $('m-seguir').innerHTML = 'Continuar<small>' + ORDEN.filter(id => g.hechas[id]).length + '/' + ORDEN.length + ' misiones · $' + (g.dinero || 0).toLocaleString('es-ES') + '</small>';
   $('m-borrar').textContent = 'Borrar partida';
 }
 function jugar(guardada) {
   audioOn();
-  hechas.max = !!(guardada && guardada.hechas.max); hechas.adri = !!(guardada && guardada.hechas.adri);
+  hechas = Object.assign({}, guardada && guardada.hechas);
   dinero = guardada ? guardada.dinero || 0 : 0;
   estrellas = 0; calor = 0; mision = null; crearMundo();
   $('menu').classList.add('oculto');
   musicaIntro.pause();
   musica.currentTime = 0; musica.play().catch(() => {});
   estado = 'juego';
-  if (!guardada) hablar({ fondo: 'raul' }, [['raul', 'Hoy es mi cumpleaños. Y aún queda trabajo.'], ['raul', 'Max me espera en el hangar. Adri, en la cárcel. Luego, a casa.']]);
+  if (!guardada) hablar({ fondo: 'raul' }, [['raul', 'Hoy es mi cumpleaños. Y aún queda trabajo.'], ['raul', 'Max me espera en el hangar. Adri, en la cárcel. Esta noche, al Eleven.']]);
   else avisar(objetivoLibre(), 3);
 }
 $('m-nueva').addEventListener('pointerdown', e => { e.preventDefault(); localStorage.removeItem(CLAVE); jugar(null); });
@@ -906,7 +1044,7 @@ function sonidos() {
   const vol = estrellas > 0 && estado === 'juego' ? Math.max(0, 1 - d / 900) * .035 : 0;
   sirena.g.gain.setTargetAtTime(vol, now, .1);
   sirena.o.frequency.setTargetAtTime(Math.floor(performance.now() / 420) % 2 ? 640 : 860, now, .03);
-  musica.volume = enDialogo() ? .09 : .16;
+  musica.volume = enDialogo() ? .05 : .09;
 }
 function bucle(ahora) {
   const dt = Math.min(.05, (ahora - ultimo) / 1000); ultimo = ahora;
@@ -918,6 +1056,8 @@ function bucle(ahora) {
     if (pulso.a) { musica.pause(); estado = ''; $('final').classList.add('oculto'); irMenu(); }
   } else if (enDialogo()) {
     if (pulso.a) siguienteLinea();
+  } else if (pesas) {
+    actualizarPesas(dt);
   } else {
     actualizarJugador(dt);
     coches.forEach(c => { if (c.ia && c !== jugador.coche) conducirIA(c, dt); });
