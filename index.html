@@ -15,33 +15,47 @@
     <canvas id="lienzo"></canvas>
     <div id="hud">
       <div id="dinero">$0</div>
+      <div id="barra"><i id="vida"></i></div>
       <div id="estrellas"></div>
       <div id="objetivo"></div>
       <div id="crono"></div>
       <div id="aviso"></div>
     </div>
-    <div id="dialogo" class="oculto">
-      <img id="dlg-cara" alt="">
-      <div><b id="dlg-nombre"></b><p id="dlg-texto"></p><span class="sigue">A ▸</span></div>
-    </div>
-    <div id="titulo" class="capa">
-      <img src="img/logo.png" alt="Grand Theft Raúl" class="logo">
-      <p class="parpadea">Pulsa <b>A</b> para empezar</p>
-      <p class="ayuda">Cruceta: andar · en coche, arriba acelera, abajo frena<br>A: subir o bajar del coche, hablar · B: claxon</p>
-    </div>
-    <div id="detenido" class="capa oculto"><h1>DETENIDO</h1><p>Pulsa A</p></div>
-    <div id="final" class="capa oculto">
-      <img src="img/portada.jpg" alt="" class="portada">
-      <h1>Feliz cumpleaños, <span>Raúl</span></h1>
-      <p id="final-resumen"></p>
-      <p class="parpadea">Pulsa A para jugar otra vez</p>
-    </div>
+    <div id="detenido" class="capa oculto"><h1>DETENIDO</h1><p>Te quitan $1.000 de multa. Pulsa A</p></div>
+    <div id="muerto" class="capa oculto"><h1>HAS MUERTO</h1><p>El hospital cuesta $1.000. Pulsa A</p></div>
   </div>
   <div id="mandos">
     <div id="cruceta"><i class="u"></i><i class="r"></i><i class="d"></i><i class="l"></i><span id="pomo"></span></div>
-    <div id="botones"><button id="btn-b">B</button><button id="btn-a">A</button></div>
+    <div id="botones"><button id="btn-b">B<small>disparar</small></button><button id="btn-a">A<small>coche</small></button></div>
+  </div>
+
+  <div id="titulo" class="capa total">
+    <img src="img/logo.png" alt="Grand Theft Raúl" class="logo">
+    <p class="parpadea">Pulsa <b>A</b> para empezar</p>
+    <p class="ayuda">Cruceta: andar y conducir · A: subir o bajar del coche, hablar · B: disparar</p>
+  </div>
+
+  <div id="intro" class="oculto">
+    <video id="intro-video" src="media/intro.mp4" playsinline preload="auto"></video>
+    <button id="saltar">Saltar ▸</button>
+  </div>
+
+  <div id="escena" class="oculto">
+    <div class="franja"><img id="esc-fondo" alt=""></div>
+    <img id="esc-izq" class="pj izq" alt="">
+    <img id="esc-der" class="pj der" alt="">
+    <div id="globo"><b id="globo-nombre"></b><p id="globo-texto"></p></div>
+    <div class="toca">Toca o pulsa A ▸</div>
+  </div>
+
+  <div id="final" class="capa total oculto">
+    <img src="img/portada.jpg" alt="" class="portada">
+    <h1>Feliz cumpleaños, <span>Raúl</span></h1>
+    <p id="final-resumen"></p>
+    <p class="parpadea">Pulsa A para jugar otra vez</p>
   </div>
 </div>
+<audio id="musica" src="media/musica.mp3" loop preload="auto"></audio>
 <script src="juego.js"></script>
 </body>
 </html>

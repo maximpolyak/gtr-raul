@@ -15,18 +15,14 @@ body { touch-action: none; -webkit-user-select: none; user-select: none; -webkit
 #aviso { position: absolute; top: 38%; left: 0; right: 0; text-align: center; font-size: 30px; font-weight: 900; color: #ffcc33; text-transform: uppercase; letter-spacing: 1px; opacity: 0; transition: opacity .3s; }
 #aviso.ver { opacity: 1; }
 
-#dialogo { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; gap: 10px; align-items: flex-end; background: rgba(12,12,18,.92); border: 2px solid #ec2f8c; border-radius: 8px; padding: 8px 12px 10px 8px; }
-#dialogo img { width: 84px; height: 84px; border-radius: 6px; background: #2a2a38; object-fit: cover; flex: none; }
-#dialogo b { color: #ec2f8c; font-size: 15px; text-transform: uppercase; letter-spacing: 1px; }
-#dialogo p { font-size: 16px; line-height: 1.3; margin-top: 3px; }
-#dialogo .sigue { float: right; font-size: 13px; color: #aaa; animation: parpadeo 1s steps(2) infinite; }
 
+.capa.total { z-index: 20; }
 .capa { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; background: rgba(12,12,16,.88); padding: 16px; }
 .capa .logo { width: 82%; max-width: 380px; }
 .capa .ayuda { font-size: 12px; color: #aaa; line-height: 1.5; }
 .parpadea { font-weight: 800; animation: parpadeo 1.1s steps(2) infinite; }
 .parpadea b { color: #ec2f8c; }
-#detenido h1 { font-size: 46px; color: #ff3b3b; letter-spacing: 3px; }
+#detenido h1, #muerto h1 { font-size: 46px; color: #ff3b3b; letter-spacing: 3px; }
 #final { background: #0c0c10; justify-content: flex-start; padding-top: 14px; }
 #final .portada { height: 62%; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
 #final h1 { font-size: 22px; text-transform: uppercase; letter-spacing: 1px; }
@@ -48,3 +44,39 @@ body { touch-action: none; -webkit-user-select: none; user-select: none; -webkit
 #btn-a { background: #ec2f8c; margin-top: -40px; }
 #btn-b { background: #4fb3e8; margin-top: 30px; }
 #botones button.on { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.45); }
+
+#barra { position: absolute; top: 40px; left: 12px; width: 110px; height: 9px; background: rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.4); border-radius: 2px; }
+#barra i { display: block; height: 100%; width: 100%; background: #e8414e; transition: width .15s; }
+#barra i.baja { animation: parpadeo .5s steps(2) infinite; }
+#botones button small { display: block; font-size: 10px; font-weight: 700; letter-spacing: .5px; opacity: .85; margin-top: -4px; text-transform: uppercase; }
+
+/* Intro en vídeo */
+#intro { position: absolute; inset: 0; z-index: 30; background: #000; display: flex; align-items: center; justify-content: center; }
+#intro video { width: 100%; max-height: 100%; }
+#saltar { position: absolute; right: 14px; bottom: calc(18px + env(safe-area-inset-bottom)); padding: 10px 18px; border: 2px solid #fff; border-radius: 999px; background: rgba(0,0,0,.5); color: #fff; font-size: 16px; font-weight: 800; letter-spacing: .5px; }
+
+/* Escenas de diálogo: pantalla de carga */
+#escena { position: absolute; inset: 0; z-index: 25; background: #1b1c27; overflow: hidden; }
+#escena .franja { position: absolute; left: 0; right: 0; top: 7%; height: 62%; overflow: hidden; clip-path: polygon(0 3%, 100% 0, 100% 97%, 0 100%); }
+#escena .franja img { width: 100%; height: 100%; object-fit: cover; transform-origin: 60% 50%; }
+#escena.entra .franja img { animation: kenburns 16s ease-out forwards; }
+#escena .pj { position: absolute; bottom: 0; height: 58%; max-width: 64%; object-fit: contain; object-position: bottom; filter: drop-shadow(0 10px 20px rgba(0,0,0,.6)); transition: filter .25s, transform .25s; }
+#escena .pj.izq { left: -10%; transform-origin: bottom left; }
+#escena .pj.der { right: -12%; transform-origin: bottom right; }
+#escena .pj.apagado { filter: brightness(.45) saturate(.7) drop-shadow(0 10px 20px rgba(0,0,0,.6)); transform: scale(.93); }
+#escena.entra .pj.izq { animation: entraIzq .6s cubic-bezier(.2,.8,.2,1); }
+#escena.entra .pj.der { animation: entraDer .6s cubic-bezier(.2,.8,.2,1); }
+#globo { position: absolute; top: 9%; max-width: 76%; background: #fff; color: #111; border: 3px solid #111; border-radius: 22px; padding: 10px 16px 12px; box-shadow: 5px 5px 0 #111; }
+#globo.izq { left: 5%; }
+#globo.der { right: 5%; }
+#globo::after { content: ''; position: absolute; bottom: -22px; width: 0; height: 0; border: 12px solid transparent; border-top: 22px solid #111; }
+#globo.izq::after { left: 34px; transform: skewX(18deg); }
+#globo.der::after { right: 34px; transform: skewX(-18deg); }
+#globo b { display: block; font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: #ec2f8c; }
+#globo p { font-size: 19px; line-height: 1.25; font-weight: 800; font-family: "Arial Black", "Helvetica Neue", Arial, sans-serif; text-transform: uppercase; letter-spacing: .2px; }
+#globo.pop { animation: pop .25s cubic-bezier(.2,1.6,.4,1); }
+#escena .toca { position: absolute; left: 0; right: 0; bottom: calc(10px + env(safe-area-inset-bottom)); text-align: center; font-size: 13px; font-weight: 800; color: #fff; text-shadow: 0 2px 4px #000; animation: parpadeo 1.1s steps(2) infinite; z-index: 2; }
+@keyframes kenburns { from { transform: scale(1.2) translateX(3%); } to { transform: scale(1.02) translateX(-2%); } }
+@keyframes entraIzq { from { transform: translateX(-40%); opacity: 0; } }
+@keyframes entraDer { from { transform: translateX(40%); opacity: 0; } }
+@keyframes pop { from { transform: scale(.6); opacity: 0; } }
