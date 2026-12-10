@@ -338,18 +338,23 @@ const MISIONES = {
       ['pablo', 'Llévame, que me esperan.']] },
     { t: 'ir', a: 'estacion', texto: 'Lleva a Pablo a La Estación', enCoche: true, mantenerCoche: true },
     { t: 'dialogo', fondo: 'estacion', lineas: [
-      ['pablo', 'Mira qué ambiente. Voy a por una copa y vuelvo.'],
-      ['raul', 'Pablo, que es mediodía…']] },
-    { t: 'fundido', texto: 'Catorce horas después…', a: 'narco' },
+      ['pablo', 'Mira qué ambiente. Me voy con los de clase a la otra sala.'],
+      ['raul', '¿Y yo con quién me quedo?'],
+      ['pablo', 'Con estos, que son majísimos. Ahora vuelvo.'],
+      ['raul', 'No sé ni cómo se llaman…']] },
+    { t: 'fundido', texto: 'A la mañana siguiente…', a: 'narco' },
     { t: 'dialogo', fondo: 'narcopiso', lineas: [
-      ['pablo', '¿Dónde estamos? ¿Y mis zapatillas?'],
-      ['raul', 'En un narcopiso, Pablo. Tus amigos nuevos te han traído.'],
-      ['pablo', 'Pues eran majísimos.'],
-      ['raul', 'Calla y corre. Los dueños no están contentos.']] },
-    { t: 'ir', a: 'casapablo', texto: 'Saca a Pablo y llévale a su casa', matonesEn: 'narco', matones: 3, aviso: '¡Sal de ahí!' },
+      ['raul', '¿Dónde estoy?'],
+      ['raul', 'Un colchón, dos botellas y ni una zapatilla. ¿Esto es un narcopiso?'],
+      ['raul', 'Lo último que recuerdo es a esos de la fiesta pidiendo otra ronda.'],
+      ['raul', 'Vale. Sin preguntas. A salir de aquí.']] },
+    { t: 'ir', a: 'casapablo', texto: 'Sal del narcopiso y ve a casa de Pablo', matonesEn: 'narco', matones: 3, aviso: '¡Sal de ahí!' },
     { t: 'dialogo', fondo: 'pablo', lineas: [
-      ['pablo', 'No le cuentes esto a nadie.'],
-      ['raul', 'Va a salir en mi cumpleaños, Pablo.']] },
+      ['pablo', '¿Dónde te metiste anoche? Te dejé con los de la fiesta y desapareciste.'],
+      ['raul', 'Me he despertado en un narcopiso.'],
+      ['pablo', '¿Cómo llegaste ahí?'],
+      ['raul', 'No lo sé. Nadie me vio irme. Nadie lo sabrá nunca.'],
+      ['pablo', 'Pues es tu cumpleaños, ya tienes historia.']] },
   ] },
   alex: { quien: 'alex', donde: 'gym', titulo: 'Día de pierna', pasta: 3000, requiere: ['eladio', 'pablo'], pasos: [
     { t: 'dialogo', fondo: 'gimnasio', lineas: [
@@ -372,13 +377,19 @@ const MISIONES = {
       ['raul', 'Sujetadme la cachimba.']] },
     { t: 'dialogo', fondo: 'eleven', lineas: [
       ['raul', 'Hola. ¿Vienes mucho por aquí?'],
-      ['sonia', 'No.'],
-      ['raul', 'Soy Raúl. Es mi cumpleaños.'],
-      ['sonia', 'Felicidades, Raúl.'],
+      ['sonia', 'Cada viernes. Y a ti no te había visto nunca, me acordaría.'],
+      ['raul', 'Soy Raúl. Hoy es mi cumpleaños.'],
+      ['sonia', '¡No me digas! Pues felicidades, cumpleañero. Yo soy Sonia.'],
       ['raul', '¿Te puedo invitar a algo?'],
-      ['sonia', 'A irte. Pero gracias.']] },
+      ['sonia', 'A una de menta. Y siéntate, que me caes bien.'],
+      ['sonia', 'Oye, tienes una sonrisa muy bonita, ¿lo sabías?'],
+      ['raul', 'Me lo dicen poco, la verdad.'],
+      ['sonia', 'Pues te lo digo yo. ¿Y luego qué plan tienes?'],
+      ['raul', 'Pues había pensado que tú y yo…'],
+      ['sonia', 'Uy, mira, ha llegado mi novio. ¡Chao, Rubén!'],
+      ['raul', 'Raúl.']] },
     { t: 'dialogo', fondo: 'eleven', lineas: [
-      ['paula', 'Eso ha sido un no, Raúl.'],
+      ['paula', 'Te ha llamado Rubén.'],
       ['raul', 'Ha sido un «todavía no».'],
       ['eladio', 'Ha sido un no.'],
       ['luffy', 'Feliz cumpleaños igualmente, capitán.']] },
@@ -483,7 +494,7 @@ function revisarMision(dt) {
     if (!jugador.coche) return;
     const k = mision.recoger.findIndex(([, l]) => dist(yo, LUGARES[l]) < 75);
     if (k >= 0) {
-      const [q] = mision.recoger.splice(k, 1);
+      const [[q]] = mision.recoger.splice(k, 1);
       avisar(NOMBRE[q] + ' sube al coche'); tono([520, 700], .08);
       if (!mision.recoger.length) siguientePaso();
     }
