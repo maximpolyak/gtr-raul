@@ -1,0 +1,50 @@
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; background: #0c0c10; color: #f2f2f2; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; overflow: hidden; overscroll-behavior: none; }
+body { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+#app { position: fixed; inset: 0; display: flex; flex-direction: column; max-width: 560px; margin: 0 auto; }
+#pantalla { position: relative; flex: 0 0 58%; overflow: hidden; background: #000; border-bottom: 3px solid #ec2f8c; }
+#lienzo { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+#hud { position: absolute; inset: 0; pointer-events: none; font-weight: 800; text-shadow: 0 2px 0 #000, 0 0 6px #000; }
+#dinero { position: absolute; top: 10px; left: 12px; font-size: 22px; color: #8fe28a; letter-spacing: 1px; }
+#estrellas { position: absolute; top: 8px; right: 10px; font-size: 22px; letter-spacing: 2px; color: rgba(255,255,255,.25); }
+#estrellas b { color: #ffcc33; }
+#estrellas.parpadeo b { animation: parpadeo .5s steps(2) infinite; }
+#objetivo { position: absolute; left: 0; right: 0; bottom: 10px; text-align: center; font-size: 15px; padding: 0 12px; color: #fff; }
+#crono { position: absolute; top: 40px; right: 12px; font-size: 24px; color: #ff5a5f; }
+#aviso { position: absolute; top: 38%; left: 0; right: 0; text-align: center; font-size: 30px; font-weight: 900; color: #ffcc33; text-transform: uppercase; letter-spacing: 1px; opacity: 0; transition: opacity .3s; }
+#aviso.ver { opacity: 1; }
+
+#dialogo { position: absolute; left: 8px; right: 8px; bottom: 8px; display: flex; gap: 10px; align-items: flex-end; background: rgba(12,12,18,.92); border: 2px solid #ec2f8c; border-radius: 8px; padding: 8px 12px 10px 8px; }
+#dialogo img { width: 84px; height: 84px; border-radius: 6px; background: #2a2a38; object-fit: cover; flex: none; }
+#dialogo b { color: #ec2f8c; font-size: 15px; text-transform: uppercase; letter-spacing: 1px; }
+#dialogo p { font-size: 16px; line-height: 1.3; margin-top: 3px; }
+#dialogo .sigue { float: right; font-size: 13px; color: #aaa; animation: parpadeo 1s steps(2) infinite; }
+
+.capa { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; background: rgba(12,12,16,.88); padding: 16px; }
+.capa .logo { width: 82%; max-width: 380px; }
+.capa .ayuda { font-size: 12px; color: #aaa; line-height: 1.5; }
+.parpadea { font-weight: 800; animation: parpadeo 1.1s steps(2) infinite; }
+.parpadea b { color: #ec2f8c; }
+#detenido h1 { font-size: 46px; color: #ff3b3b; letter-spacing: 3px; }
+#final { background: #0c0c10; justify-content: flex-start; padding-top: 14px; }
+#final .portada { height: 62%; box-shadow: 0 10px 30px rgba(0,0,0,.6); }
+#final h1 { font-size: 22px; text-transform: uppercase; letter-spacing: 1px; }
+#final h1 span { color: #ec2f8c; display: block; font-size: 38px; }
+#final p { font-size: 14px; color: #ccc; }
+.oculto { display: none !important; }
+@keyframes parpadeo { 50% { opacity: .25; } }
+
+#mandos { flex: 1; display: flex; align-items: center; justify-content: space-between; padding: 10px 22px calc(14px + env(safe-area-inset-bottom)); background: radial-gradient(ellipse at 50% 0%, #22222e, #0c0c10 75%); }
+#cruceta { position: relative; width: min(46vw, 210px); aspect-ratio: 1; border-radius: 50%; background: #1b1b24; box-shadow: inset 0 0 0 2px #2c2c3a, 0 6px 18px rgba(0,0,0,.6); }
+#cruceta i { position: absolute; width: 0; height: 0; border: 14px solid transparent; opacity: .55; }
+#cruceta .u { top: 10%; left: 50%; margin-left: -14px; border-bottom: 18px solid #fff; border-top: 0; }
+#cruceta .d { bottom: 10%; left: 50%; margin-left: -14px; border-top: 18px solid #fff; border-bottom: 0; }
+#cruceta .l { left: 10%; top: 50%; margin-top: -14px; border-right: 18px solid #fff; border-left: 0; }
+#cruceta .r { right: 10%; top: 50%; margin-top: -14px; border-left: 18px solid #fff; border-right: 0; }
+#pomo { position: absolute; left: 50%; top: 50%; width: 38%; height: 38%; margin: -19% 0 0 -19%; border-radius: 50%; background: #3a3a4a; box-shadow: 0 3px 8px rgba(0,0,0,.5); }
+#botones { display: flex; gap: 16px; align-items: center; transform: rotate(-18deg); }
+#botones button { width: min(21vw, 92px); aspect-ratio: 1; border-radius: 50%; border: 0; font-size: 28px; font-weight: 900; color: #fff; box-shadow: 0 6px 0 rgba(0,0,0,.45), inset 0 -4px 0 rgba(0,0,0,.25); touch-action: none; }
+#btn-a { background: #ec2f8c; margin-top: -40px; }
+#btn-b { background: #4fb3e8; margin-top: 30px; }
+#botones button.on { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0,0,0,.45); }

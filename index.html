@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0c0c10">
+<meta name="robots" content="noindex, nofollow">
+<title>Grand Theft Raúl</title>
+<link rel="stylesheet" href="juego.css">
+</head>
+<body>
+<div id="app">
+  <div id="pantalla">
+    <canvas id="lienzo"></canvas>
+    <div id="hud">
+      <div id="dinero">$0</div>
+      <div id="estrellas"></div>
+      <div id="objetivo"></div>
+      <div id="crono"></div>
+      <div id="aviso"></div>
+    </div>
+    <div id="dialogo" class="oculto">
+      <img id="dlg-cara" alt="">
+      <div><b id="dlg-nombre"></b><p id="dlg-texto"></p><span class="sigue">A ▸</span></div>
+    </div>
+    <div id="titulo" class="capa">
+      <img src="img/logo.png" alt="Grand Theft Raúl" class="logo">
+      <p class="parpadea">Pulsa <b>A</b> para empezar</p>
+      <p class="ayuda">Cruceta: andar · en coche, arriba acelera, abajo frena<br>A: subir o bajar del coche, hablar · B: claxon</p>
+    </div>
+    <div id="detenido" class="capa oculto"><h1>DETENIDO</h1><p>Pulsa A</p></div>
+    <div id="final" class="capa oculto">
+      <img src="img/portada.jpg" alt="" class="portada">
+      <h1>Feliz cumpleaños, <span>Raúl</span></h1>
+      <p id="final-resumen"></p>
+      <p class="parpadea">Pulsa A para jugar otra vez</p>
+    </div>
+  </div>
+  <div id="mandos">
+    <div id="cruceta"><i class="u"></i><i class="r"></i><i class="d"></i><i class="l"></i><span id="pomo"></span></div>
+    <div id="botones"><button id="btn-b">B</button><button id="btn-a">A</button></div>
+  </div>
+</div>
+<script src="juego.js"></script>
+</body>
+</html>
