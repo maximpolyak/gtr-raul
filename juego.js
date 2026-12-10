@@ -190,6 +190,21 @@ const TECLAS = { ArrowUp: 'u', ArrowDown: 'd', ArrowLeft: 'l', ArrowRight: 'r', 
 addEventListener('keydown', e => { const k = TECLAS[e.key]; if (k) { pulsar(k, true); audioOn(); e.preventDefault(); } });
 addEventListener('keyup', e => { const k = TECLAS[e.key]; if (k) pulsar(k, false); });
 document.addEventListener('contextmenu', e => e.preventDefault());
+// Sin zoom: ni doble toque ni pellizco (iOS ignora user-scalable=no)
+let ultimoToque = 0;
+document.addEventListener('touchend', e => { const t = Date.now(); if (t - ultimoToque < 350) e.preventDefault(); ultimoToque = t; }, { passive: false });
+document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => document.addEventListener(ev, e => e.preventDefault(), { passive: false }));
+document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+// Si aun así se queda ampliado, se reinicia el viewport
+const vista = document.querySelector('meta[name=viewport]');
+function quitarZoom() {
+  if (window.visualViewport && window.visualViewport.scale > 1.01) {
+    vista.setAttribute('content', 'width=device-width, initial-scale=1.0001, maximum-scale=1, user-scalable=no, viewport-fit=cover');
+    setTimeout(() => vista.setAttribute('content', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover'), 60);
+  }
+}
+if (window.visualViewport) window.visualViewport.addEventListener('resize', quitarZoom);
 
 // ---------- Sonido ----------
 let AC = null, motor = null, sirena = null, ruido = null;

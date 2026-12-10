@@ -1,5 +1,6 @@
 * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { height: 100%; background: #0c0c10; color: #f2f2f2; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; overflow: hidden; overscroll-behavior: none; }
+*, *::before, *::after { touch-action: none; }
 body { touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
 #app { position: fixed; inset: 0; display: flex; flex-direction: column; max-width: 560px; margin: 0 auto; }
 #pantalla { position: relative; flex: 0 0 58%; overflow: hidden; background: #000; border-bottom: 3px solid #ec2f8c; }
