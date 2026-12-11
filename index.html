@@ -14,16 +14,17 @@
   <div id="pantalla">
     <canvas id="lienzo"></canvas>
     <div id="hud">
-      <div id="dinero">$0</div>
-      <div id="barra"><i id="vida"></i></div>
-      <div id="estrellas"></div>
+      <div id="arriba"><div id="estrellas"></div><div id="dinero">$0</div></div>
+      <div id="radar"><canvas id="minimapa" width="200" height="200"></canvas><div id="barra"><i id="vida"></i></div></div>
       <div id="objetivo"></div>
       <div id="crono"></div>
       <div id="aviso"></div>
+      <div id="cartel"><small id="cartel-sup"></small><b id="cartel-txt"></b></div>
+      <div id="banda"><b id="banda-txt"></b><span id="banda-sub"></span></div>
     </div>
-    <div id="detenido" class="capa oculto"><h1>DETENIDO</h1><p>Te quitan $1.000 de multa. Pulsa A</p></div>
+    <div id="detenido" class="capa caida oculto"><h1>DETENIDO</h1><p>Multa: $1.000 · Pulsa A</p></div>
     <div id="pesas" class="oculto"><p id="pesas-txt"></p><div class="pesa">🏋️</div><i><b id="pesas-barra"></b></i><span id="pesas-num"></span></div>
-    <div id="muerto" class="capa oculto"><h1>HAS MUERTO</h1><p>El hospital cuesta $1.000. Pulsa A</p></div>
+    <div id="muerto" class="capa caida oculto"><h1>HAS MUERTO</h1><p>Hospital: $1.000 · Pulsa A</p></div>
   </div>
   <div id="mandos">
     <div id="cruceta"><i class="u"></i><i class="r"></i><i class="d"></i><i class="l"></i><span id="pomo"></span></div>
@@ -41,29 +42,41 @@
     <div id="sonido">Toca la pantalla para activar el sonido</div>
   </div>
 
-  <div id="menu" class="capa total oculto">
-    <img src="img/logo.png" alt="Grand Theft Raúl" class="logo">
-    <button id="m-seguir" class="oculto">Continuar</button>
-    <button id="m-nueva">Nueva partida</button>
-    <button id="m-borrar" class="oculto">Borrar partida</button>
-    <p class="ayuda">Cruceta: andar y conducir · A: coche y hablar · B: disparar<br>La partida se guarda al acabar cada misión</p>
+  <div id="menu" class="oculto">
+    <div class="menu-fondo"><img id="menu-fondo-a" alt=""><img id="menu-fondo-b" alt=""></div>
+    <div class="menu-velo"></div>
+    <img src="img/logo.png" alt="Grand Theft Raúl" class="menu-logo">
+    <nav>
+      <button id="m-seguir" class="oculto"><span>Continuar</span><small id="m-seguir-info"></small></button>
+      <button id="m-nueva"><span>Nueva partida</span></button>
+      <button id="m-borrar" class="oculto"><span>Borrar partida</span></button>
+    </nav>
+    <div id="menu-progreso" class="oculto"><i><b id="menu-barra"></b></i><span id="menu-txt"></span></div>
+    <p class="menu-pie">Cruceta: andar y conducir · A: coche y hablar · B: disparar<br>Edición cumpleaños · La partida se guarda al acabar cada misión</p>
   </div>
 
   <div id="escena" class="oculto">
     <div class="franja"><img id="esc-fondo" alt=""></div>
+    <div class="cine arriba"></div><div class="cine abajo"></div>
+    <div id="esc-chapa"></div>
     <img id="esc-izq" class="pj izq" alt="">
     <img id="esc-der" class="pj der" alt="">
-    <div id="globo"><b id="globo-nombre"></b><p id="globo-texto"></p></div>
-    <div class="toca">Toca o pulsa A ▸</div>
+    <div id="globo"><b id="globo-nombre"></b><p id="globo-texto"></p><i class="sigue">▼</i></div>
   </div>
 
   <div id="negro-fundido"><p id="fundido-txt"></p></div>
 
-  <div id="final" class="capa total oculto">
-    <img src="img/portada.jpg" alt="" class="portada">
-    <h1>Feliz cumpleaños, <span>Raúl</span></h1>
-    <p id="final-resumen"></p>
-    <p class="parpadea">Toca para volver al menú</p>
+  <div id="final" class="oculto">
+    <div class="menu-fondo"><img id="final-fondo" alt=""></div>
+    <div class="menu-velo"></div>
+    <div id="creditos"></div>
+    <div id="final-cierre">
+      <img src="img/portada.jpg" alt="" class="portada">
+      <h1>Feliz cumpleaños, <span>Raúl</span></h1>
+      <p id="final-resumen"></p>
+      <p class="parpadea">Toca para volver al menú</p>
+    </div>
+    <div id="confeti"></div>
   </div>
 </div>
 <audio id="musica" src="media/juego.mp3" loop preload="auto"></audio>

@@ -246,6 +246,18 @@ const sonDisparo = (lejos) => estallido(.14, 2400, lejos ? .05 : .2);
 const $ = id => document.getElementById(id);
 let avisoT = 0;
 function avisar(txt, s = 2.2) { $('aviso').textContent = txt; $('aviso').classList.add('ver'); avisoT = s; }
+let cartelT = null, bandaT = null;
+function cartel(sup, txt) {
+  $('cartel-sup').textContent = sup; $('cartel-txt').textContent = txt;
+  const c = $('cartel'); c.classList.remove('ver'); void c.offsetWidth; c.classList.add('ver');
+  clearTimeout(cartelT); cartelT = setTimeout(() => c.classList.remove('ver'), 2600);
+}
+function banda(txt, sub, mal) {
+  $('banda-txt').textContent = txt; $('banda-sub').textContent = sub || '';
+  const b = $('banda'); b.classList.toggle('mal', !!mal); b.classList.add('ver');
+  $('aviso').classList.remove('ver'); avisoT = 0;
+  clearTimeout(bandaT); bandaT = setTimeout(() => b.classList.remove('ver'), 3200);
+}
 function pintarHud() {
   $('dinero').textContent = '$' + dinero.toLocaleString('es-ES');
   $('estrellas').innerHTML = '<b>' + '★'.repeat(estrellas) + '</b>' + '★'.repeat(5 - estrellas);
@@ -259,9 +271,11 @@ function pintarHud() {
 // ---------- Escenas de diálogo (pantalla completa, estilo pantalla de carga) ----------
 const NOMBRE = { raul: 'Raúl', max: 'Max', adri: 'Adri', paula: 'Paula', eladio: 'Eladio', alex: 'Alex', pablo: 'Pablo', luffy: 'Luffy', saxo: 'Las del Saxo', sonia: 'Sonia' };
 let dialogo = [], alAcabar = null;
+let escribiendo = null;
 function hablar(escena, lineas, fin) {
   dialogo = lineas.slice(); alAcabar = fin || null;
   const e = $('escena');
+  $('esc-chapa').textContent = escena.chapa || '';
   $('esc-fondo').src = 'img/fondo-' + escena.fondo + '.jpg';
   $('esc-izq').src = 'img/pj-raul.webp';
   const otro = (lineas.find(l => l[0] !== 'raul') || [])[0];
@@ -276,11 +290,25 @@ function siguienteLinea() {
   const habla = l[0], g = $('globo');
   g.className = habla === 'raul' ? 'izq' : 'der';
   $('globo-nombre').textContent = NOMBRE[habla];
-  $('globo-texto').textContent = l[1];
+  escribir(l[1]);
   void g.offsetWidth; g.classList.add('pop');
   if (habla !== 'raul' && !$('esc-der').src.endsWith('pj-' + habla + '.webp')) { $('esc-der').src = 'img/pj-' + habla + '.webp'; $('esc-der').classList.remove('oculto'); }
   $('esc-izq').classList.toggle('apagado', habla !== 'raul');
   $('esc-der').classList.toggle('apagado', habla === 'raul');
+}
+function escribir(txt) {
+  clearInterval(escribiendo); $('globo').classList.remove('listo');
+  let i = 0; const el = $('globo-texto'); el.textContent = '';
+  escribiendo = setInterval(() => {
+    i += 2; el.textContent = txt.slice(0, i);
+    if (i % 6 === 0) tono([900 + Math.random() * 200], .015, 'square', .012);
+    if (i >= txt.length) { clearInterval(escribiendo); escribiendo = null; el.textContent = txt; $('globo').classList.add('listo'); }
+  }, 22);
+  el.dataset.completo = txt;
+}
+function avanzarDialogo() {
+  if (escribiendo) { clearInterval(escribiendo); escribiendo = null; $('globo-texto').textContent = $('globo-texto').dataset.completo; $('globo').classList.add('listo'); }
+  else siguienteLinea();
 }
 const enDialogo = () => !$('escena').classList.contains('oculto');
 $('escena').addEventListener('pointerdown', e => { e.preventDefault(); pulso.a = true; audioOn(); });
@@ -396,7 +424,7 @@ const MISIONES = {
   ] },
 };
 const ORDEN = ['max', 'adri', 'eladio', 'pablo', 'alex', 'eleven'];
-let hechas = {};
+let hechas = {}, stats = { muertes: 0, detenciones: 0 };
 let mision = null;     // { id, i, tiempo, recoger }
 let estado = 'logo';
 
@@ -436,7 +464,8 @@ function siguientePaso() {
   if (p.estrellas) fijarEstrellas(p.estrellas);
   if (p.matones) ponerMatones(LUGARES[p.matonesEn || p.a], p.matones);
   if (p.aviso) avisar(p.aviso);
-  if (p.t === 'dialogo') hablar({ fondo: p.fondo }, p.lineas, siguientePaso);
+  if (p.t !== 'dialogo' && !mision.cartel) { mision.cartel = true; cartel('Misión ' + (ORDEN.indexOf(mision.id) + 1), m.titulo); }
+  if (p.t === 'dialogo') hablar({ fondo: p.fondo, chapa: m.titulo }, p.lineas, siguientePaso);
   else if (p.t === 'recoger') mision.recoger = p.gente.slice();
   else if (p.t === 'pesas') empezarPesas(p);
   else if (p.t === 'fundido') fundido(p.texto, () => {
@@ -454,18 +483,18 @@ function textoMision() {
   if (p.t === 'recoger') return 'Recoge a: ' + mision.recoger.map(([q]) => NOMBRE[q]).join(', ');
   return p.texto || '';
 }
-function fallarMision(motivo) {
+function fallarMision(motivo, callado) {
   if (!mision) return;
   mision = null; peatones = peatones.filter(h => !h.enemigo || h.muerto); acabarPesas();
-  if (motivo) avisar(motivo, 2.5); tono([300, 220, 160], .2, 'sawtooth');
+  if (!callado) { banda('Misión fallida', motivo || '', true); tono([300, 220, 160], .2, 'sawtooth'); }
 }
 function completar(id) {
   const m = MISIONES[id];
   mision = null; hechas[id] = true; dinero += m.pasta; guardar();
   if (m.final) return terminarJuego();
-  avisar('Misión completada' + (m.pasta ? '  +$' + m.pasta.toLocaleString('es-ES') : ''), 3); tono([523, 659, 784, 1046], .13);
+  banda('Misión superada', m.pasta ? '+$' + m.pasta.toLocaleString('es-ES') : ''); tono([523, 659, 784, 1046], .13);
   const nuevas = disponibles().filter(x => MISIONES[x].requiere.length && MISIONES[x].requiere.includes(id));
-  if (nuevas.length) setTimeout(() => avisar('Nuevas misiones en el mapa', 3), 3200);
+  if (nuevas.length) setTimeout(() => avisar('Nuevas misiones', 3), 3400);
 }
 function revisarMision(dt) {
   if (estado !== 'juego' || enDialogo() || pesas || $('negro-fundido').classList.contains('ver')) return;
@@ -527,11 +556,42 @@ function fundido(texto, luego) {
   const f = $('negro-fundido'); $('fundido-txt').textContent = texto; f.classList.add('ver');
   setTimeout(() => { luego(); setTimeout(() => f.classList.remove('ver'), 600); }, 2600);
 }
+// Final: créditos sobre los fondos, luego la carátula con confeti
+const CREDITOS = `<h2>Grand Theft Raúl</h2><h3>Protagonizado por</h3><p>Raúl<small>el cumpleañero</small></p>
+<h3>Con</h3><p>Max<small>el que cuenta el dinero dos veces</small></p><p>Adri<small>recién salido</small></p>
+<p>Eladio<small>bolos pequeñitos</small></p><p>Pablo<small>examen aprobado, más o menos</small></p><p>Alex<small>día de pierna</small></p>
+<p>Paula<small>la que lo ve todo</small></p><p>Luffy<small>capitán honorífico</small></p><p>Las del Saxo<small>sin parar en los controles</small></p>
+<h3>Y con la colaboración especial de</h3><p>Sonia<small>como ella misma (más o menos)</small></p>
+<h3>Rodado en</h3><p>Guardamar · Madrid<small>el Eleven, La Estación, la bolera y un narcopiso que nadie recuerda</small></p>
+<h3>Ningún Saxo resultó herido</h3><p>Bueno, alguno sí</p>`;
 function terminarJuego() {
   estado = 'final';
-  $('final-resumen').textContent = 'Historia completada · $' + dinero.toLocaleString('es-ES');
-  $('final').classList.remove('oculto');
+  musica.pause(); musicaIntro.currentTime = 0; musicaIntro.play().catch(() => {});
+  const f = $('final');
+  $('final-fondo').src = 'img/fondo-eleven.jpg'; $('final-fondo').classList.add('ver');
+  $('creditos').innerHTML = CREDITOS; $('creditos').classList.remove('sube'); f.classList.remove('cierre');
+  $('final-resumen').textContent = `Historia completada · $${dinero.toLocaleString('es-ES')} · ${stats.muertes} muertes · ${stats.detenciones} detenciones`;
+  f.classList.remove('oculto'); void f.offsetWidth; $('creditos').classList.add('sube');
+  f.dataset.listo = '';
+  setTimeout(cierreFinal, 20000);
+}
+function cierreFinal() {
+  const f = $('final'); if (estado !== 'final' || f.classList.contains('cierre')) return;
+  f.classList.add('cierre'); f.dataset.listo = '1';
   tono([523, 659, 784, 1046, 784, 1046], .16, 'triangle', .1);
+  const c = $('confeti'); c.innerHTML = '';
+  for (let k = 0; k < 70; k++) {
+    const i = document.createElement('i');
+    i.style.left = rnd(0, 100) + '%'; i.style.background = ['#ff3d8b', '#ff9440', '#8a4dff', '#4fb3e8', '#f6c445'][k % 5];
+    i.style.animationDuration = rnd(2.5, 5) + 's'; i.style.animationDelay = rnd(0, 1.5) + 's';
+    c.appendChild(i);
+  }
+}
+function salirFinal() {
+  const f = $('final');
+  if (!f.classList.contains('cierre')) return cierreFinal();      // primer toque: salta los créditos
+  if (!f.dataset.listo) return;
+  estado = ''; f.classList.add('oculto'); irMenu();
 }
 
 // ---------- Policía ----------
@@ -593,8 +653,10 @@ function revisarDetencion(dt) {
   if (detencion > (jugador.coche ? 2.4 : .9)) { detencion = 0; caer('detenido'); }
 }
 function caer(como) {
-  estado = como; $(como).classList.remove('oculto');
-  tono([200, 150, 100], .25, 'sawtooth'); fallarMision('');
+  estado = como; $(como).classList.remove('oculto'); $('lienzo').classList.add('gris');
+  stats[como === 'muerto' ? 'muertes' : 'detenciones']++;
+  $('aviso').classList.remove('ver'); $('banda').classList.remove('ver'); $('cartel').classList.remove('ver');
+  tono([200, 150, 100], .25, 'sawtooth'); if (mision) { fallarMision('', true); $(como).querySelector('p').textContent = (como === 'muerto' ? 'Hospital' : 'Multa') + ': $1.000 · Misión fallida · Pulsa A'; } else $(como).querySelector('p').textContent = (como === 'muerto' ? 'Hospital' : 'Multa') + ': $1.000 · Pulsa A';
 }
 
 // ---------- Física de coches ----------
@@ -939,7 +1001,31 @@ function dibujarFlecha(m) {
   ctx.beginPath(); ctx.moveTo(16, 0); ctx.lineTo(-10, -11); ctx.lineTo(-5, 0); ctx.lineTo(-10, 11); ctx.closePath(); ctx.fill(); ctx.stroke();
   ctx.restore();
 }
+const mm = $('minimapa'), mctx = mm.getContext('2d');
+function dibujarMinimapa(t) {
+  const R = 1100, S = mm.width, k = S / (2 * R), p = jugador.coche || jugador;
+  mctx.save(); mctx.clearRect(0, 0, S, S);
+  mctx.beginPath(); mctx.arc(S / 2, S / 2, S / 2, 0, 7); mctx.clip();
+  mctx.fillStyle = '#4fa3c7'; mctx.fillRect(0, 0, S, S);
+  mctx.globalAlpha = .9; mctx.drawImage(suelo, p.x - R, p.y - R, 2 * R, 2 * R, 0, 0, S, S); mctx.globalAlpha = 1;
+  mctx.fillStyle = 'rgba(20,16,30,.35)'; mctx.fillRect(0, 0, S, S);
+  const punto = (x, y, col, r) => {
+    let dx = (x - p.x) * k, dy = (y - p.y) * k; const d = Math.hypot(dx, dy), max = S / 2 - r - 4;
+    if (d > max) { dx *= max / d; dy *= max / d; }
+    mctx.fillStyle = col; mctx.beginPath(); mctx.arc(S / 2 + dx, S / 2 + dy, r, 0, 7); mctx.fill();
+    mctx.strokeStyle = '#000'; mctx.lineWidth = 2; mctx.stroke();
+  };
+  if (estado === 'juego') marcadores().forEach(m => punto(m.x, m.y, '#ff3d8b', 9));
+  const on = Math.floor(t * 4) % 2;
+  coches.forEach(c => { if (c.tipo === 'poli' && c.ia === 'poli' && estrellas > 0) punto(c.x, c.y, on ? '#ff3b3b' : '#3b7bff', 6); });
+  peatones.forEach(h => { if (h.enemigo && !h.muerto) punto(h.x, h.y, '#ff3b3b', 5); });
+  mctx.translate(S / 2, S / 2); mctx.rotate(p.ang || 0);
+  mctx.fillStyle = '#fff'; mctx.strokeStyle = '#000'; mctx.lineWidth = 2;
+  mctx.beginPath(); mctx.moveTo(0, -13); mctx.lineTo(9, 10); mctx.lineTo(0, 5); mctx.lineTo(-9, 10); mctx.closePath(); mctx.fill(); mctx.stroke();
+  mctx.restore();
+}
 function dibujar(t, dt) {
+  dibujarMinimapa(t);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.fillStyle = '#4fa3c7'; ctx.fillRect(0, 0, W, H);
   ctx.save();
@@ -1020,7 +1106,7 @@ $('saltar').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPro
 // ---------- Menú y partida guardada ----------
 const CLAVE = 'gtr-raul-partida';
 const leerPartida = () => { try { return JSON.parse(localStorage.getItem(CLAVE)); } catch (e) { return null; } };
-function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify({ hechas, dinero })); } catch (e) {} }
+function guardar() { try { localStorage.setItem(CLAVE, JSON.stringify({ hechas, dinero, stats })); } catch (e) {} }
 function irMenu() {
   if (estado === 'menu') return;
   clearTimeout(cargaT); estado = 'menu';
@@ -1028,12 +1114,33 @@ function irMenu() {
   const g = leerPartida();
   $('m-seguir').classList.toggle('oculto', !g);
   $('m-borrar').classList.toggle('oculto', !g);
-  if (g) $('m-seguir').innerHTML = 'Continuar<small>' + ORDEN.filter(id => g.hechas[id]).length + '/' + ORDEN.length + ' misiones · $' + (g.dinero || 0).toLocaleString('es-ES') + '</small>';
-  $('m-borrar').textContent = 'Borrar partida';
+  $('menu-progreso').classList.toggle('oculto', !g);
+  $('m-seguir').classList.toggle('destacado', !!g); $('m-nueva').classList.toggle('destacado', !g);
+  if (g) {
+    const n = ORDEN.filter(id => g.hechas[id]).length;
+    $('m-seguir-info').textContent = n + '/' + ORDEN.length + ' misiones · $' + (g.dinero || 0).toLocaleString('es-ES');
+    $('menu-barra').style.width = (n / ORDEN.length * 100) + '%';
+    $('menu-txt').textContent = n === ORDEN.length ? 'Historia completada' : 'Historia ' + Math.round(n / ORDEN.length * 100) + '%';
+  }
+  $('m-borrar').querySelector('span').textContent = 'Borrar partida';
+  if (musicaIntro.paused && AC) musicaIntro.play().catch(() => {});
+  diapositivas();
+}
+// Fondo del menú: las pantallas de carga pasando con zoom lento
+const FONDOS_MENU = ['raul', 'paula', 'max', 'eladio', 'adri', 'alex', 'pablo', 'luffy', 'saxo', 'eleven', 'estacion', 'bolera'];
+let diapo = 0, diapoT = null, diapoCapa = 0;
+function diapositivas() {
+  clearTimeout(diapoT);
+  if (estado !== 'menu') return;
+  const capas = [$('menu-fondo-a'), $('menu-fondo-b')], nueva = capas[diapoCapa ^= 1], vieja = capas[diapoCapa ^ 1];
+  nueva.src = 'img/fondo-' + FONDOS_MENU[diapo++ % FONDOS_MENU.length] + '.jpg';
+  nueva.classList.remove('ver'); void nueva.offsetWidth; nueva.classList.add('ver'); vieja.classList.remove('ver');
+  diapoT = setTimeout(diapositivas, 6000);
 }
 function jugar(guardada) {
   audioOn();
   hechas = Object.assign({}, guardada && guardada.hechas);
+  stats = Object.assign({ muertes: 0, detenciones: 0 }, guardada && guardada.stats);
   dinero = guardada ? guardada.dinero || 0 : 0;
   estrellas = 0; calor = 0; mision = null; crearMundo();
   $('menu').classList.add('oculto');
@@ -1049,10 +1156,10 @@ $('m-borrar').addEventListener('pointerdown', e => {
   e.preventDefault();
   const b = $('m-borrar');
   if (b.dataset.seguro) { localStorage.removeItem(CLAVE); delete b.dataset.seguro; irMenuOtraVez(); }
-  else { b.dataset.seguro = '1'; b.textContent = '¿Seguro? Toca otra vez'; }
+  else { b.dataset.seguro = '1'; b.querySelector('span').textContent = '¿Seguro? Toca otra vez'; }
 });
 function irMenuOtraVez() { estado = ''; irMenu(); }
-$('final').addEventListener('pointerdown', e => { e.preventDefault(); if (estado === 'final') { musica.pause(); estado = ''; $('final').classList.add('oculto'); irMenu(); } });
+$('final').addEventListener('pointerdown', e => { e.preventDefault(); if (estado === 'final') salirFinal(); });
 
 // ---------- Bucle ----------
 let ultimo = performance.now();
@@ -1077,11 +1184,11 @@ function bucle(ahora) {
   if (estado === 'logo' || estado === 'carga' || estado === 'menu' || estado === '') {
     // el arranque y el menú van por eventos
   } else if (estado === 'detenido' || estado === 'muerto') {
-    if (pulso.a) { $(estado).classList.add('oculto'); estado = 'juego'; estrellas = 0; calor = 0; perdido = 0; dinero = Math.max(0, dinero - 1000); colocarInicio(); }
+    if (pulso.a) { $(estado).classList.add('oculto'); $('lienzo').classList.remove('gris'); estado = 'juego'; estrellas = 0; calor = 0; perdido = 0; dinero = Math.max(0, dinero - 1000); colocarInicio(); }
   } else if (estado === 'final') {
-    if (pulso.a) { musica.pause(); estado = ''; $('final').classList.add('oculto'); irMenu(); }
+    if (pulso.a) salirFinal();
   } else if (enDialogo()) {
-    if (pulso.a) siguienteLinea();
+    if (pulso.a) avanzarDialogo();
   } else if (pesas) {
     actualizarPesas(dt);
   } else {

@@ -88,12 +88,6 @@ body { touch-action: none; -webkit-user-select: none; user-select: none; -webkit
 @keyframes gira { to { transform: rotate(360deg); } }
 #saltar { position: absolute; right: 4%; bottom: calc(3% + env(safe-area-inset-bottom)); padding: 8px 16px; border: 2px solid #fff; border-radius: 999px; background: rgba(0,0,0,.5); color: #fff; font-size: 15px; font-weight: 800; z-index: 3; }
 #sonido { position: absolute; top: 2%; left: 0; right: 0; text-align: center; font-size: 12px; font-weight: 800; color: #fff; opacity: .8; animation: parpadeo 1.2s steps(2) infinite; }
-#menu { background: #0c0c10; gap: 14px; }
-#menu button { width: 78%; max-width: 320px; padding: 14px; border: 0; border-radius: 10px; background: #ec2f8c; color: #fff; font-size: 19px; font-weight: 900; letter-spacing: .5px; text-transform: uppercase; box-shadow: 0 5px 0 #8e1a54; }
-#menu #m-nueva { background: #2c2c3a; box-shadow: 0 5px 0 #15151d; }
-#menu #m-borrar { background: transparent; box-shadow: none; color: #ff6b6b; font-size: 14px; padding: 6px; text-decoration: underline; }
-#menu button small { display: block; font-size: 12px; font-weight: 700; opacity: .85; text-transform: none; margin-top: 2px; }
-#menu .logo { margin-bottom: 10px; }
 
 /* Escenas de diálogo: pantalla de carga */
 #escena { position: absolute; inset: 0; z-index: 25; background: #1b1c27; overflow: hidden; }
@@ -134,3 +128,120 @@ body { touch-action: none; -webkit-user-select: none; user-select: none; -webkit
 #negro-fundido { position: absolute; inset: 0; z-index: 45; background: #000; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .6s; }
 #negro-fundido.ver { opacity: 1; pointer-events: auto; }
 #negro-fundido p { font-size: 26px; font-weight: 900; color: #fff; letter-spacing: 1px; font-style: italic; }
+
+/* ===================== Interfaz estilo GTA VI ===================== */
+@font-face { font-family: "Bebas"; src: url("fonts/bebas.woff2") format("woff2"); font-display: swap; }
+:root { --rosa: #ff3d8b; --naranja: #ff9440; --morado: #8a4dff; --degradado: linear-gradient(90deg, #ff3d8b, #ff9440); --tit: "Bebas", Impact, "Arial Narrow", sans-serif; }
+
+/* HUD */
+#arriba { position: absolute; top: 8px; right: 12px; text-align: right; }
+#estrellas { position: static; font-size: 24px; letter-spacing: 1px; color: rgba(255,255,255,.22); -webkit-text-stroke: 1px rgba(0,0,0,.6); }
+#estrellas b { color: #fff; text-shadow: 0 0 8px rgba(255,255,255,.6); }
+#dinero { position: static; font-family: var(--tit); font-size: 30px; letter-spacing: 1px; color: #fff; text-shadow: 0 2px 0 #000, 0 0 8px rgba(0,0,0,.8); line-height: 1; }
+#dinero::first-letter { color: #6fe06a; }
+#crono { top: 70px; font-family: var(--tit); font-size: 34px; color: #fff; text-shadow: 0 2px 0 #000; }
+#radar { position: absolute; left: 10px; bottom: 34px; width: 92px; }
+#minimapa { width: 92px; height: 92px; border-radius: 50%; display: block; border: 3px solid rgba(0,0,0,.65); box-shadow: 0 0 0 2px rgba(255,255,255,.35), 0 6px 14px rgba(0,0,0,.5); background: #2b2b36; }
+#barra { position: static; width: 92px; height: 7px; margin-top: 6px; background: rgba(0,0,0,.6); border: 0; border-radius: 4px; overflow: hidden; }
+#barra i { background: linear-gradient(90deg, #39c46b, #7be08f); }
+#barra i.baja { background: #e8414e; }
+#objetivo { bottom: 8px; left: 108px; right: 10px; text-align: left; font-size: 14px; line-height: 1.25; font-weight: 700; }
+#aviso { font-family: var(--tit); font-size: 34px; letter-spacing: 2px; font-weight: 400; color: #fff; top: 30%; text-shadow: 0 3px 0 #000, 0 0 14px rgba(0,0,0,.8); }
+#cartel { position: absolute; left: 0; right: 0; top: 24%; text-align: center; opacity: 0; transition: opacity .5s; }
+#cartel.ver { opacity: 1; }
+#cartel small { display: block; font-family: var(--tit); font-size: 18px; letter-spacing: 4px; color: #fff; }
+#cartel b { display: inline-block; font-family: var(--tit); font-weight: 400; font-size: 52px; letter-spacing: 2px; line-height: 1; background: var(--degradado); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 3px 0 rgba(0,0,0,.9)); }
+#cartel.ver b { animation: entraCartel .6s cubic-bezier(.2,1.4,.4,1); }
+@keyframes entraCartel { from { transform: scale(1.6); opacity: 0; letter-spacing: 12px; } }
+#banda { position: absolute; left: 0; right: 0; top: 36%; padding: 12px 0 10px; text-align: center; background: linear-gradient(90deg, transparent, rgba(0,0,0,.82) 15%, rgba(0,0,0,.82) 85%, transparent); opacity: 0; transform: scaleY(0); transition: opacity .3s, transform .3s; }
+#banda.ver { opacity: 1; transform: none; }
+#banda b { display: block; font-family: var(--tit); font-weight: 400; font-size: 44px; letter-spacing: 3px; color: #f6c445; line-height: 1; }
+#banda.mal b { color: #ff4a4a; }
+#banda span { font-size: 15px; font-weight: 800; color: #fff; }
+
+/* Detenido / muerto */
+.capa.caida { background: rgba(0,0,0,.35); }
+.capa.caida h1 { font-family: var(--tit); font-weight: 400; font-size: 64px; letter-spacing: 4px; color: #ff4a4a; text-shadow: 0 4px 0 #000; animation: entraCartel .7s ease-out; }
+.capa.caida p { font-weight: 800; text-shadow: 0 2px 0 #000; }
+#lienzo.gris { filter: grayscale(1) brightness(.7); transition: filter .6s; }
+
+/* Botones de mando */
+#botones button { font-family: var(--tit); font-weight: 400; font-size: 36px; }
+#btn-a { background: radial-gradient(circle at 35% 30%, #ff6aa8, #e0226f); }
+#btn-b { background: radial-gradient(circle at 35% 30%, #78c8f0, #2f8fd0); }
+#mandos { background: radial-gradient(ellipse at 50% 0%, #2a1f38, #0c0c10 75%); }
+#pantalla { border-bottom: 0; }
+#pantalla::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--degradado); }
+
+/* Menú */
+#menu { position: absolute; inset: 0; z-index: 20; overflow: hidden; background: #0c0c10; display: flex; flex-direction: column; padding: 6% 7% calc(5% + env(safe-area-inset-bottom)); }
+.menu-fondo { position: absolute; inset: 0; }
+.menu-fondo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s; }
+.menu-fondo img.ver { opacity: 1; animation: kenburns 9s ease-out forwards; }
+.menu-velo { position: absolute; inset: 0; background: linear-gradient(180deg, rgba(12,10,20,.2) 0%, rgba(12,10,20,.55) 40%, rgba(12,10,20,.95) 78%), radial-gradient(ellipse at 50% 0%, rgba(255,61,139,.25), transparent 60%); }
+.menu-logo { position: relative; width: 78%; max-width: 330px; align-self: center; margin-top: 2%; filter: drop-shadow(0 10px 22px rgba(0,0,0,.6)); animation: flota 6s ease-in-out infinite; }
+@keyframes flota { 50% { transform: translateY(-6px) rotate(-1deg); } }
+#menu nav { position: relative; margin-top: auto; display: flex; flex-direction: column; gap: 6px; }
+#menu nav button { position: relative; text-align: left; background: none; border: 0; box-shadow: none; padding: 6px 14px; width: auto; max-width: none; color: #fff; font-family: var(--tit); font-weight: 400; font-size: 40px; letter-spacing: 1.5px; line-height: 1; text-transform: uppercase; border-radius: 0; }
+#menu nav button::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--degradado); transform: scaleY(0); transition: transform .2s; }
+#menu nav button.destacado::before, #menu nav button:active::before { transform: none; }
+#menu nav button.destacado { background: linear-gradient(90deg, rgba(255,61,139,.35), transparent 85%); }
+#menu nav small { display: block; font-family: -apple-system, "Helvetica Neue", Arial, sans-serif; font-size: 13px; font-weight: 700; letter-spacing: .3px; text-transform: none; opacity: .85; margin-top: 4px; }
+#menu #m-borrar { font-size: 20px; color: #ff7a7a; text-decoration: none; padding-top: 10px; }
+#menu-progreso { position: relative; margin: 14px 14px 0; }
+#menu-progreso i { display: block; height: 4px; background: rgba(255,255,255,.18); border-radius: 2px; overflow: hidden; }
+#menu-progreso b { display: block; height: 100%; background: var(--degradado); }
+#menu-progreso span { display: block; margin-top: 6px; font-size: 12px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color: rgba(255,255,255,.75); }
+.menu-pie { position: relative; margin: 18px 14px 0; font-size: 11px; line-height: 1.5; color: rgba(255,255,255,.5); }
+
+/* Conversaciones */
+#escena .cine { position: absolute; left: 0; right: 0; height: 5.5%; background: #000; z-index: 3; }
+#escena .cine.arriba { top: 0; } #escena .cine.abajo { bottom: 0; }
+#escena.entra .cine.arriba { animation: cineA .5s ease-out; } #escena.entra .cine.abajo { animation: cineB .5s ease-out; }
+@keyframes cineA { from { transform: translateY(-100%); } } @keyframes cineB { from { transform: translateY(100%); } }
+#escena::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 40%, transparent 55%, rgba(0,0,0,.55)); z-index: 2; }
+#escena .franja { top: 6.5%; height: 60%; }
+#esc-chapa { position: absolute; left: 4%; top: 8%; z-index: 4; padding: 4px 10px 2px; background: var(--degradado); color: #fff; font-family: var(--tit); font-size: 18px; letter-spacing: 2px; transform: skewX(-8deg); box-shadow: 0 3px 0 rgba(0,0,0,.5); }
+#esc-chapa:empty { display: none; }
+#escena .pj { height: 56%; bottom: 5%; z-index: 1; }
+#escena .pj:not(.apagado) { animation: respira 3s ease-in-out infinite; }
+@keyframes respira { 50% { transform: translateY(-1.2%) scale(1.01); } }
+#globo { top: auto; bottom: 47%; z-index: 4; max-width: 84%; border: 3px solid #111; border-radius: 18px; padding: 16px 18px 14px; box-shadow: 6px 6px 0 #111; }
+#globo.izq { left: 4%; } #globo.der { right: 4%; }
+#globo b { position: absolute; top: -14px; left: 14px; padding: 3px 10px 1px; background: var(--degradado); color: #fff; font-family: var(--tit); font-weight: 400; font-size: 18px; letter-spacing: 2px; border: 2px solid #111; transform: skewX(-8deg); }
+#globo.der b { left: auto; right: 14px; }
+#globo p { font-size: 18px; min-height: 2.5em; }
+#globo .sigue { position: absolute; right: 12px; bottom: 4px; font-style: normal; font-size: 12px; color: var(--rosa); animation: bota .7s ease-in-out infinite; opacity: 0; }
+#globo.listo .sigue { opacity: 1; }
+@keyframes bota { 50% { transform: translateY(3px); } }
+
+/* Final con créditos */
+#final { position: absolute; inset: 0; z-index: 30; overflow: hidden; background: #0c0c10; }
+#creditos { position: absolute; left: 0; right: 0; top: 100%; text-align: center; padding: 0 8%; }
+#creditos.sube { animation: creditos 22s linear forwards; }
+@keyframes creditos { to { transform: translateY(calc(-100% - 100vh)); } }
+#creditos h2 { font-family: var(--tit); font-weight: 400; font-size: 46px; letter-spacing: 2px; line-height: 1; background: var(--degradado); -webkit-background-clip: text; background-clip: text; color: transparent; margin: 40px 0 6px; }
+#creditos h3 { font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: rgba(255,255,255,.6); margin-top: 34px; }
+#creditos p { font-family: var(--tit); font-size: 30px; letter-spacing: 1.5px; color: #fff; line-height: 1.15; }
+#creditos p small { display: block; font-family: -apple-system, Arial, sans-serif; font-size: 12px; letter-spacing: .5px; color: rgba(255,255,255,.6); margin-bottom: 8px; }
+#final-cierre { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 6%; text-align: center; opacity: 0; pointer-events: none; transition: opacity 1.2s; }
+#final.cierre #final-cierre { opacity: 1; pointer-events: auto; }
+#final.cierre #creditos { opacity: 0; transition: opacity .6s; }
+#final-cierre .portada { height: 54%; box-shadow: 0 20px 50px rgba(0,0,0,.7); transform: rotate(-2deg); }
+#final.cierre .portada { animation: caePortada 1s cubic-bezier(.2,1.3,.4,1); }
+@keyframes caePortada { from { transform: translateY(-40px) rotate(-8deg) scale(1.1); opacity: 0; } }
+#final-cierre h1 { font-family: var(--tit); font-weight: 400; font-size: 34px; letter-spacing: 2px; line-height: 1; text-transform: uppercase; margin-top: 8px; }
+#final-cierre h1 span { display: block; font-size: 72px; background: var(--degradado); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#final-cierre p { font-size: 13px; color: rgba(255,255,255,.8); font-weight: 700; letter-spacing: .5px; }
+#confeti { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+#confeti i { position: absolute; top: -20px; width: 8px; height: 14px; border-radius: 2px; animation: confeti linear forwards; }
+@keyframes confeti { to { transform: translateY(110vh) rotate(720deg); } }
+
+/* Pantallas de carga con la tipografía nueva */
+#carga-pie { font-family: var(--tit); font-weight: 400; font-size: 20px; }
+#saltar { font-family: var(--tit); font-weight: 400; font-size: 20px; letter-spacing: 1px; }
+
+#menu nav button:not(.destacado) { background: none; box-shadow: none; }
+#creditos h2 { background: none; color: var(--rosa); -webkit-background-clip: border-box; background-clip: border-box; text-shadow: 0 3px 0 rgba(0,0,0,.6); }
+#creditos { top: 0; transform: translateY(100vh); }
+@keyframes creditos { from { transform: translateY(100vh); } to { transform: translateY(-100%); } }
